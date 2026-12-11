@@ -1,0 +1,5 @@
+# Dependências do npm
+node_modules/
+
+# Chaves e configurações privadas
+.env

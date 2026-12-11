@@ -1,0 +1,17 @@
+{
+  "name": "nexus",
+  "version": "1.0.0",
+  "description": "A NEXUS é uma aplicação web com interface futurista que reúne ferramentas de inteligência artificial em um único ambiente. O projeto está em desenvolvimento e, nesta versão, as respostas são demonstrativas.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "openai": "^7.71.0"
+  }
+}

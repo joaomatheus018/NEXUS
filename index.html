@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- // Codificação e ajuste de tela para celular e computador -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Central de Inteligência Artificial</title>
+
+    <!-- // Ícone da aba -->
+    <link rel="icon" href="assets/images/logo.png">
+
+    <!-- // Fontes do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- // Highlight.js para colorir blocos de código -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
+
+    <!-- // KaTeX para renderizar frações, raízes e fórmulas matemáticas reais -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- // Estilo principal e ícones Lucide -->
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- // Fundo animado com rede neural -->
+    <div class="background-overlay">
+        <canvas id="neuralCanvas" aria-hidden="true"></canvas>
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- // MENU LATERAL (SIDEBAR) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo-ring">
+                    <img src="assets/images/logo.png" alt="NEXUS">
+                </div>
+                <div>
+                    <h1>NEXUS</h1>
+                    <span>AI CENTRAL • v3.0</span>
+                </div>
+                <button class="icon-button sidebar-close" id="sidebarClose" aria-label="Fechar menu">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <!-- // Botão de nova conversa -->
+            <button class="new-chat-button" id="newChatButton" title="Nova conversa (Ctrl+K)">
+                <i data-lucide="sparkles"></i>
+                <span>Nova conversa</span>
+                <kbd class="shortcut-badge">Ctrl+K</kbd>
+            </button>
+
+            <!-- // Navegação entre todos os módulos (incluindo Câmera Ao Vivo) -->
+            <nav class="sidebar-navigation">
+                <span class="navigation-title">MÓDULOS</span>
+
+                <button class="nav-item active" data-section="dashboard">
+                    <img src="assets/icons/analise.png" alt="">
+                    Dashboard
+                </button>
+                <button class="nav-item" data-section="chat">
+                    <img src="assets/icons/chat.png" alt="">
+                    Chat IA
+                </button>
+                <!-- // Áudio + Vídeo Ao Vivo -->
+                <button class="nav-item nav-live-highlight" data-section="live">
+                    <i data-lucide="video"></i>
+                    Câmera Ao Vivo
+                </button>
+                <button class="nav-item" data-section="codigo">
+                    <img src="assets/icons/codigo.png" alt="">
+                    Assistente de código
+                </button>
+                <button class="nav-item" data-section="resumo">
+                    <img src="assets/icons/resumo.png" alt="">
+                    Resumir textos
+                </button>
+                <button class="nav-item" data-section="ideias">
+                    <img src="assets/icons/ideias.png" alt="">
+                    Gerador de ideias
+                </button>
+                <button class="nav-item" data-section="terminal">
+                    <img src="assets/icons/terminal.png" alt="">
+                    Terminal
+                </button>
+                <button class="nav-item" data-section="arquivos">
+                    <img src="assets/icons/arquivos.png" alt="">
+                    Meus arquivos
+                </button>
+            </nav>
+
+            <!-- // Histórico de conversas salvas -->
+            <div class="sidebar-history">
+                <div class="history-header-row">
+                    <span class="navigation-title">CONVERSAS RECENTES</span>
+                    <button class="clear-all-btn" id="clearAllHistoryButton" title="Apagar todo o histórico">
+                        Limpar
+                    </button>
+                </div>
+
+                <div class="history-search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="historySearchInput" placeholder="Buscar conversa..." autocomplete="off">
+                </div>
+
+                <div class="history-list" id="historyList">
+                    <p class="empty-history">Nenhuma conversa ainda</p>
+                </div>
+            </div>
+
+            <!-- // Rodapé do usuário -->
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+                    <div class="user-information">
+                        <strong id="sidebarUserName">Usuário</strong>
+                        <span>Workspace Pro</span>
+                    </div>
+                    <button class="icon-button" id="securityButton" title="Configurações e Memória" aria-label="Configurações">
+                        <img src="assets/icons/config.png" alt="">
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- // CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+            <!-- // Barra superior -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="breadcrumb">
+                        <span>Workspace</span>
+                        <i data-lucide="chevron-right"></i>
+                        <strong id="currentPage">Dashboard</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="icon-button" id="contrastToggleBtn" title="Alto Contraste" aria-label="Alto Contraste">
+                        <i data-lucide="eye"></i>
+                    </button>
+
+                    <div class="security-badge" id="securityBadge" title="Modelo ativo">
+                        <img src="assets/icons/seguranca.png" alt="">
+                        <span id="modelLabel">Conectando...</span>
+                    </div>
+
+                    <div class="system-status">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusText">Verificando...</span>
+                    </div>
+
+                    <button class="icon-button" id="notificationButton" aria-label="Notificações">
+                        <img src="assets/images/notification.png" alt="Notificações">
+                    </button>
+                </div>
+            </header>
+
+            <!-- // Popover de notificações -->
+            <div class="notification-popover hidden" id="notificationPopover">
+                <div class="notification-header">
+                    <img src="assets/images/notification.png" alt="">
+                    <strong>Central de Avisos</strong>
+                </div>
+                <ul id="notificationList">
+                    <li>Visão IA ativa: envie fotos, cole prints (Ctrl+V) ou tire fotos pela câmera.</li>
+                    <li>Câmera Ao Vivo: aponte a câmera e pergunte falando — funciona para carros, objetos, textos e tudo mais.</li>
+                    <li>Fórmulas matemáticas agora são renderizadas com frações e raízes reais (KaTeX).</li>
+                </ul>
+            </div>
+
+            <!-- // SEÇÃO 1: DASHBOARD -->
+            <section class="dashboard-section" id="dashboardSection">
+                <div class="welcome-section nexus-panel">
+                    <div class="welcome-copy">
+                        <span class="section-tag">
+                            <span class="status-dot"></span>
+                            SISTEMA NEURAL v3.0 • VISÃO &amp; CÂMERA AO VIVO
+                        </span>
+                        <h2>Bem-vindo à <span>NEXUS</span></h2>
+                        <p>Sua central de inteligência artificial com busca em tempo real, análise de fotos, câmera ao vivo com voz e módulos especializados.</p>
+                        <div class="welcome-actions-row">
+                            <button class="primary-cta-btn" id="quickStartChatBtn">
+                                <i data-lucide="zap"></i>
+                                Começar conversa agora
+                            </button>
+                            <div class="progress-strip">
+                                <img src="assets/icons/progress.png" alt="">
+                                <span>7 módulos • Google Search • Visão Ao Vivo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-core-container">
+                        <div class="core-ring outer-ring"></div>
+                        <div class="core-ring middle-ring"></div>
+                        <div class="core-ring inner-ring"></div>
+                        <div class="core-glow"></div>
+                        <img src="assets/images/ai_core.png" alt="Núcleo da NEXUS">
+                    </div>
+                </div>
+
+                <!-- // Cartões de estatísticas -->
+                <div class="statistics-grid">
+                    <article class="stat-card nexus-panel">
+                        <div class="stat-icon cyan"><i data-lucide="message-square"></i></div>
+                        <div>
+                            <span>Conversas salvas</span>
+                            <strong id="conversationCount">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="stat-card nexus-panel">
+                        <div class="stat-icon purple"><i data-lucide="cpu"></i></div>
+                        <div>
+                            <span>Provedor ativo</span>
+                            <strong id="dashboardProvider">Detectando...</strong>
+                        </div>
+                    </article>
+
+                    <article class="stat-card nexus-panel">
+                        <div class="stat-icon blue"><i data-lucide="activity"></i></div>
+                        <div>
+                            <span>Status do núcleo</span>
+                            <strong class="online-text" id="dashboardAiStatus">Online</strong>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- // Grade de ferramentas -->
+                <div class="tools-section">
+                    <div class="section-heading">
+                        <div>
+                            <h3>Ferramentas inteligentes</h3>
+                            <p>Selecione um ambiente especializado para iniciar.</p>
+                        </div>
+                        <span class="section-counter">07 MÓDULOS</span>
+                    </div>
+
+                    <div class="tools-grid">
+                        <button class="tool-card nexus-panel" data-tool="live">
+                            <div class="tool-icon"><i data-lucide="video"></i></div>
+                            <h4>Câmera Ao Vivo</h4>
+                            <p>Aponte a câmera como filmagem e pergunte por voz sobre carros, objetos, textos ou qualquer coisa.</p>
+                            <span class="tool-action">Abrir câmera <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="chat">
+                            <div class="tool-icon"><img src="assets/icons/chat.png" alt=""></div>
+                            <h4>Chat IA</h4>
+                            <p>Conversa natural com busca em tempo real e envio de fotos pela galeria ou câmera.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="codigo">
+                            <div class="tool-icon"><img src="assets/icons/codigo.png" alt=""></div>
+                            <h4>Assistente de código</h4>
+                            <p>Crie, depure e refatore códigos com syntax highlighting real e cópia em 1 clique.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="resumo">
+                            <div class="tool-icon"><img src="assets/icons/resumo.png" alt=""></div>
+                            <h4>Resumir textos</h4>
+                            <p>Transforme documentos extensos em sínteses executivas com pontos-chave.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="ideias">
+                            <div class="tool-icon"><img src="assets/icons/ideias.png" alt=""></div>
+                            <h4>Gerador de ideias</h4>
+                            <p>Desbloqueie projetos, nomes, roteiros e planos criativos sob demanda.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="terminal">
+                            <div class="tool-icon"><img src="assets/icons/terminal.png" alt=""></div>
+                            <h4>Terminal</h4>
+                            <p>Simule comandos, entenda flags e valide rotinas de CLI com segurança.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+
+                        <button class="tool-card nexus-panel" data-tool="arquivos">
+                            <div class="tool-icon"><img src="assets/icons/arquivos.png" alt=""></div>
+                            <h4>Meus arquivos</h4>
+                            <p>Arraste ou envie arquivos TXT, MD, CSV, JSON ou código para análise profunda.</p>
+                            <span class="tool-action">Abrir módulo <i data-lucide="arrow-up-right"></i></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- // SEÇÃO 2: CÂMERA AO VIVO (ÁUDIO + VÍDEO JUNTOS) -->
+            <section class="live-section hidden" id="liveSection">
+                <div class="live-container nexus-panel">
+                    <div class="live-header">
+                        <div>
+                            <span class="live-badge" id="liveStatusBadge">● CÂMERA DESLIGADA</span>
+                            <h2>NEXUS Câmera Ao Vivo (Áudio + Vídeo)</h2>
+                            <p>Aponte a câmera para qualquer coisa (carro, objeto, texto, tela, planta) e pergunte falando.</p>
+                        </div>
+                        <div class="live-top-controls">
+                            <button type="button" class="secondary-btn" id="liveSwitchCamBtn" title="Trocar câmera frontal/traseira">
+                                <i data-lucide="refresh-cw"></i> Virar câmera
+                            </button>
+                            <button type="button" class="primary-cta-btn" id="liveToggleCamBtn">
+                                <i data-lucide="video"></i> Ligar câmera
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="live-grid">
+                        <!-- // Área do vídeo ao vivo -->
+                        <div class="live-video-stage">
+                            <video id="liveVideo" autoplay playsinline muted></video>
+                            <div class="live-video-placeholder" id="livePlaceholder">
+                                <i data-lucide="video-off"></i>
+                                <strong>Clique em "Ligar câmera" para iniciar</strong>
+                                <span>Depois clique em "Perguntar por Voz" enquanto aponta para o objeto</span>
+                            </div>
+                        </div>
+
+                        <!-- // Painel de controles de voz e resposta da IA -->
+                        <div class="live-controls-panel">
+                            <div class="live-voice-actions">
+                                <button type="button" class="primary-cta-btn live-ask-btn" id="liveAskVoiceBtn" disabled>
+                                    <i data-lucide="mic"></i> Perguntar por Voz
+                                </button>
+                                <button type="button" class="secondary-btn" id="liveContinuousBtn" disabled title="Ouve automaticamente após cada resposta">
+                                    <i data-lucide="repeat"></i> Contínuo: OFF
+                                </button>
+                                <button type="button" class="secondary-btn" id="liveStopSpeechBtn" title="Parar fala da IA">
+                                    <i data-lucide="volume-x"></i> Silenciar
+                                </button>
+                            </div>
+
+                            <!-- // Campo opcional caso queira digitar enquanto filma -->
+                            <div class="live-text-row">
+                                <input type="text" id="liveTextInput" placeholder="Ou digite uma pergunta sobre o vídeo (ex: qual carro é esse?)...">
+                                <button type="button" class="send-button" id="liveSendTextBtn" title="Perguntar sobre o vídeo">
+                                    <i data-lucide="arrow-up"></i>
+                                </button>
+                            </div>
+
+                            <!-- // Histórico rápido das perguntas e respostas ao vivo -->
+                            <div class="live-feed" id="liveFeed">
+                                <div class="live-feed-empty">
+                                    Nenhuma pergunta ainda. Ligue a câmera, aponte para algo e fale!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- // SEÇÃO 3: CHAT IA -->
+            <section class="chat-section hidden" id="chatSection">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <div class="chat-title-icon">
+                            <img src="assets/icons/ia.png" alt="">
+                        </div>
+                        <div>
+                            <h2 id="chatTitle">Chat IA</h2>
+                            <span>Assistente NEXUS</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-header-controls">
+                        <div class="ai-mode-selector" id="aiModeSelector" role="group" aria-label="Modo da IA">
+                            <button type="button" class="mode-pill active" data-mode="balanced"><i data-lucide="sparkles"></i> Equilibrado</button>
+                            <button type="button" class="mode-pill" data-mode="deep"><i data-lucide="brain"></i> Preciso</button>
+                            <button type="button" class="mode-pill" data-mode="creative"><i data-lucide="flame"></i> Criativo</button>
+                            <button type="button" class="mode-pill" data-mode="fast"><i data-lucide="zap"></i> Turbo</button>
+                        </div>
+
+                        <div class="chat-header-actions">
+                            <button class="icon-button" id="favoriteChatButton" title="Favoritar conversa"><img src="assets/icons/favorito.png" alt="Favoritar"></button>
+                            <button class="icon-button" id="downloadChatButton" title="Baixar conversa (.md)"><img src="assets/icons/download.png" alt="Baixar"></button>
+                            <button class="icon-button" id="clearChatButton" title="Excluir conversa"><img src="assets/icons/lixeira.png" alt="Excluir"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- // Overlay de arrastar e soltar arquivos ou fotos -->
+                <div class="dropzone-overlay hidden" id="dropzoneOverlay">
+                    <div class="dropzone-box">
+                        <i data-lucide="upload-cloud"></i>
+                        <strong>Solte seu arquivo ou foto aqui</strong>
+                        <span>Fotos (JPG, PNG, WEBP) ou TXT, MD, CSV, JSON, JS, HTML, CSS, PY</span>
+                    </div>
+                </div>
+
+                <!-- // Mensagens do chat -->
+                <div class="chat-messages" id="chatMessages"></div>
+
+                <!-- // Botão rolar para o final -->
+                <button class="scroll-bottom-btn hidden" id="scrollBottomBtn" title="Ir para o final">
+                    <i data-lucide="arrow-down"></i>
+                </button>
+
+                <!-- // Área inferior de digitação, arquivos e fotos -->
+                <div class="chat-input-area">
+                    <div class="attachment-preview hidden" id="attachmentPreview">
+                        <i data-lucide="file-code"></i>
+                        <span id="attachmentFileName">arquivo.txt</span>
+                        <button type="button" id="removeAttachmentBtn" title="Remover anexo"><i data-lucide="x"></i></button>
+                    </div>
+
+                    <div class="image-preview-box hidden" id="imagePreviewBox">
+                        <img id="imagePreviewThumb" src="" alt="Prévia da foto">
+                        <div class="image-preview-info">
+                            <strong>Foto anexada</strong>
+                            <span>Pronta para análise visual</span>
+                        </div>
+                        <button type="button" id="removeImageBtn" title="Remover foto"><i data-lucide="x"></i></button>
+                    </div>
+
+                    <div class="chat-input-box">
+                        <button class="icon-button" id="uploadButton" title="Anexar arquivo de texto/código"><img src="assets/icons/upload.png" alt=""></button>
+                        <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.html,.css,.py,.sql,.xml,.yaml,.yml">
+
+                        <button class="icon-button" id="uploadImageBtn" title="Enviar foto da galeria"><i data-lucide="image"></i></button>
+                        <input type="file" id="imageFileInput" hidden accept="image/*">
+
+                        <button class="icon-button" id="takePhotoBtn" title="Tirar foto com a câmera"><i data-lucide="camera"></i></button>
+                        <input type="file" id="cameraInput" hidden accept="image/*" capture="environment">
+
+                        <textarea id="messageInput" rows="1" placeholder="Digite sua mensagem ou envie uma foto (ex: qual carro é esse?)..." autocomplete="off"></textarea>
+
+                        <button class="icon-button" id="voiceButton" title="Comando por voz"><img src="assets/icons/voz.png" alt=""></button>
+                        <button class="icon-button hidden" id="stopVoiceButton" title="Parar voz/áudio"><img src="assets/icons/stop.png" alt=""></button>
+                        <button class="stop-gen-button hidden" id="stopGenButton" title="Parar geração"><i data-lucide="square"></i></button>
+                        <button class="send-button" id="sendButton" aria-label="Enviar"><i data-lucide="arrow-up"></i></button>
+                    </div>
+
+                    <p class="chat-disclaimer">
+                        NEXUS v3.0 • Google Search + Visão IA + Câmera Ao Vivo • Ctrl+V cola foto
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- // Modal da Webcam (para tirar foto rápida no Chat pelo PC) -->
+    <div class="modal-overlay hidden" id="cameraModal" role="dialog" aria-modal="true">
+        <div class="modal-card nexus-panel camera-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Câmera NEXUS</h3>
+                    <span>Aponte para o objeto, carro ou texto e clique em Capturar</span>
+                </div>
+                <button class="icon-button" id="closeCameraBtn" aria-label="Fechar"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" id="cancelCameraBtn">Cancelar</button>
+                <button type="button" class="primary-cta-btn" id="capturePhotoBtn"><i data-lucide="camera"></i> Capturar foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- // Modal de Configurações e Memória -->
+    <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true">
+        <div class="modal-card nexus-panel">
+            <div class="modal-header">
+                <div>
+                    <h3>Configurações &amp; Núcleo IA</h3>
+                    <span>Personalize sua NEXUS e veja o status dos provedores</span>
+                </div>
+                <button class="icon-button" id="closeSettingsModal" aria-label="Fechar"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-status-box" id="settingsStatusBox">Carregando...</div>
+                <div class="settings-field">
+                    <label for="userNameInput">Seu nome no Workspace</label>
+                    <input type="text" id="userNameInput" placeholder="Ex: Lucas, Maria, Usuário...">
+                </div>
+                <div class="settings-field">
+                    <label for="userMemoryInput">Memória permanente da IA</label>
+                    <textarea id="userMemoryInput" rows="4" placeholder="Ex: Prefiro respostas curtas e diretas."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" id="cancelSettingsBtn">Fechar</button>
+                <button type="button" class="primary-cta-btn" id="saveSettingsBtn"><i data-lucide="check"></i> Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- // Scripts de IA -->
+    <script src="ai/history.js"></script>
+    <script src="ai/tools.js"></script>
+    <script src="ai/ai.js"></script>
+    <script src="ai/chat.js"></script>
+    <script src="ai/commands.js"></script>
+
+    <!-- // Scripts de Interface, Câmera de Foto e Câmera Ao Vivo -->
+    <script src="js/camera.js"></script>
+    <script src="js/live.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        // Ativa todos os ícones Lucide
+        lucide.createIcons();
+    </script>
+</body>
+</html>
