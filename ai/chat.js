@@ -158,8 +158,6 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
-// Protege temporariamente expressões matemáticas ($...$, $$...$$, \[...\], \(...\))
-// para que o Markdown não escape nem altere caracteres como * ou _ dentro das fórmulas.
 function extractMathTokens(text) {
     const tokens = [];
     const regex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\$)\$(?!\$))/g;
@@ -178,17 +176,14 @@ function restoreMathTokens(html, tokens) {
     for (const { key, raw } of tokens) {
         let normalized = raw.trim();
 
-        // Converte \[...\] para $$...$$ e \(...\) para $...$
         if (normalized.startsWith("\\[") && normalized.endsWith("\\]")) {
             normalized = `$$${normalized.slice(2, -2).trim()}$$`;
         } else if (normalized.startsWith("\\(") && normalized.endsWith("\\)")) {
             normalized = `$${normalized.slice(2, -2).trim()}$`;
         }
 
-        // Remove barras invertidas duplas acidentais em comandos LaTeX comuns
         normalized = normalized.replace(/\\\\(frac|sqrt|times|text|left|right|cdot|div|sum|int)\b/g, "\\$1");
 
-        // Se o KaTeX estiver carregado, renderiza diretamente para HTML matemático
         if (typeof window.katex !== "undefined") {
             try {
                 const isBlock = normalized.startsWith("$$") && normalized.endsWith("$$");
@@ -335,7 +330,6 @@ function renderFormattedContent(container, content, isError = false, isStreaming
         container.appendChild(p);
     }
 
-    // Executa KaTeX tanto no final como durante o streaming
     renderMathWithKaTeX(container);
 
     if (isStreaming && container.lastElementChild) {
@@ -664,7 +658,7 @@ function createMessageElement(role, content, isError = false, meta = null) {
     authorGroup.className = "message-author-group";
 
     const name = document.createElement("strong");
-    const prefs = getUserPrefs();
+    const prefs = typeof getUserPrefs === "function" ? getUserPrefs() : { name: "Usuário" };
     name.textContent = role === "user" ? prefs.name : "NEXUS";
     authorGroup.appendChild(name);
 
@@ -819,12 +813,19 @@ async function executeStreamingTurn(promptText, historySlice, imagePayload = nul
     };
 
     try {
+        if (typeof streamAIMessage !== "function") {
+            throw new Error("Função streamAIMessage não encontrada. Verifique se o script da API foi carregado.");
+        }
+
+        const prefs = typeof getUserPrefs === "function" ? getUserPrefs() : {};
         const result = await streamAIMessage({
             message: promptText,
             image: imagePayload,
             toolId: currentTool,
             history: historySlice,
             aiMode: currentAIMode,
+            userId: prefs.id || prefs.userId || "anonimo",
+            userName: prefs.name || "Visitante",
             signal: activeAbortController.signal,
             onMeta: meta => {
                 latestMeta = meta;
@@ -840,7 +841,9 @@ async function executeStreamingTurn(promptText, historySlice, imagePayload = nul
             }
         });
 
-        if (result.aborted) {
+        const safeResult = result && typeof result === "object" ? result : {};
+
+        if (safeResult.aborted) {
             const finalText = latestPartial.trim() || "Geração interrompida pelo usuário.";
             renderFormattedContent(assistantBubble.bodyContainer, finalText, false, false);
             populateAssistantActions(assistantBubble.actions, finalText);
@@ -850,29 +853,41 @@ async function executeStreamingTurn(promptText, historySlice, imagePayload = nul
                 isError: false,
                 meta: latestMeta
             });
-        } else if (result.isError) {
+        } else if (safeResult.isError) {
+            const errText = safeResult.text || "Erro ao obter resposta da IA.";
             assistantBubble.element.classList.add("error-message");
-            renderFormattedContent(assistantBubble.bodyContainer, result.text, true, false);
+            renderFormattedContent(assistantBubble.bodyContainer, errText, true, false);
             addMessageToConversation(currentConversationId, {
                 role: "assistant",
-                content: result.text,
+                content: errText,
                 isError: true
             });
-            showToast(result.text, "error");
+            showToast(errText, "error");
         } else {
-            renderFormattedContent(assistantBubble.bodyContainer, result.text, false, false);
-            populateAssistantActions(assistantBubble.actions, result.text);
-            applyMessageMeta(assistantBubble.metaContainer, result.meta || latestMeta);
+            const finalText = safeResult.text || latestPartial.trim() || "Sem resposta recebida do servidor.";
+            renderFormattedContent(assistantBubble.bodyContainer, finalText, false, false);
+            populateAssistantActions(assistantBubble.actions, finalText);
+            applyMessageMeta(assistantBubble.metaContainer, safeResult.meta || latestMeta);
             addMessageToConversation(currentConversationId, {
                 role: "assistant",
-                content: result.text,
+                content: finalText,
                 isError: false,
-                meta: result.meta || latestMeta
+                meta: safeResult.meta || latestMeta
             });
         }
 
         if (window.lucide) lucide.createIcons();
         scrollToBottomIfNear(false);
+    } catch (err) {
+        const errText = err?.message || "Falha inesperada na comunicação com o chat.";
+        assistantBubble.element.classList.add("error-message");
+        renderFormattedContent(assistantBubble.bodyContainer, errText, true, false);
+        addMessageToConversation(currentConversationId, {
+            role: "assistant",
+            content: errText,
+            isError: true
+        });
+        showToast(errText, "error");
     } finally {
         activeAbortController = null;
         setGeneratingState(false);

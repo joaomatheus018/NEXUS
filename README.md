@@ -1,27 +1,22 @@
 # NEXUS — Central de Inteligência Artificial
 
-A **NEXUS** é uma aplicação web com interface futurista que reúne ferramentas de inteligência artificial em um único ambiente. O projeto está em desenvolvimento e, nesta versão, as respostas são demonstrativas.
+A **NEXUS** é uma aplicação web com interface responsiva que reúne ferramentas de inteligência artificial, análise de imagens, câmera ao vivo, módulos especializados e histórico local em um único ambiente.
 
 ## Funcionalidades
 
-- Dashboard com estatísticas e acesso às ferramentas.
-- Chat com histórico de conversas salvo no navegador.
-- Assistente de código demonstrativo.
-- Resumidor de textos simples.
-- Gerador de ideias.
-- Terminal demonstrativo, sem executar comandos do sistema.
-- Leitura de arquivos `.txt`, `.md`, `.csv` e `.json`.
-- Reconhecimento de voz, quando suportado pelo navegador.
-- Interface responsiva com menu lateral e efeitos visuais.
+- **Dashboard** com estatísticas, atalho rápido e acesso aos módulos.
+- **Chat IA** com suporte a modos (`Equilibrado`, `Preciso`, `Criativo`, `Turbo`), streaming de respostas, pesquisa em tempo real via Google Search (no Gemini), análise de fotos (anexo, câmera ou `Ctrl+V`), leitura/exportação em `.md` e ações de copiar, ouvir e regenerar.
+- **Câmera Ao Vivo** com captura de vídeo, troca de câmera, perguntas por voz ou texto e resposta falada.
+- **Módulos especializados**: Assistente de código, Resumir textos, Gerador de ideias, Terminal, Meus arquivos e Câmera Ao Vivo.
+- **Renderização rica**: destaque de sintaxe com Highlight.js e fórmulas matemáticas com KaTeX.
+- **Histórico e preferências** salvos localmente no navegador via `localStorage`, além de reconhecimento de voz quando suportado.
 
 ## Tecnologias
 
-- HTML5
-- CSS3
-- JavaScript
-- Lucide para ícones
-- `localStorage` para salvar o histórico no navegador
-- Web Speech API para reconhecimento de voz
+- HTML5, CSS3 e JavaScript (Vanilla JS)
+- Node.js e Express (`server/server.js`) com `dotenv` e `openai`
+- Lucide Icons, Highlight.js e KaTeX
+- `localStorage` e Web Speech API / `speechSynthesis`
 
 ## Estrutura do projeto
 
@@ -38,27 +33,20 @@ NEXUS/
 │   └── images/
 ├── js/
 │   ├── animations.js
+│   ├── camera.js
 │   ├── dashboard.js
+│   ├── live.js
 │   ├── main.js
 │   └── sidebar.js
+├── netlify/
+│   └── functions/
+│       └── chat.js
+├── server/
+│   └── server.js
+├── .env
+├── .gitignore
 ├── index.html
-├── style.css
-└── README.md
-```
-
-## Como executar
-
-1. Baixe ou clone o projeto.
-2. Abra a pasta no Visual Studio Code.
-3. Execute o arquivo `index.html` usando uma extensão como **Live Server**.
-
-## Observações
-
-- O histórico fica salvo no navegador utilizado e não é sincronizado entre dispositivos.
-- As ferramentas de IA ainda utilizam respostas demonstrativas; não há integração com uma API de IA nesta versão.
-- O reconhecimento de voz depende do suporte e das permissões do navegador.
-- O terminal é apenas visual e não executa comandos do sistema operacional.
-
-## Objetivo
-
-O projeto tem como objetivo desenvolver uma central web interativa, com ferramentas organizadas em uma interface moderna, servindo como base para futuras melhorias e integração com serviços de IA.
+├── netlify.toml
+├── package.json
+├── README.md
+└── style.css

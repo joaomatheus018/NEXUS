@@ -53,7 +53,7 @@ async function startLiveCamera() {
         if (window.lucide) lucide.createIcons();
     } catch (err) {
         console.error("Erro ao abrir câmera ao vivo:", err);
-        showToast("Não foi possível acessar a câmera. Verifique as permissões do navegador.", "error");
+        showToast("Não foi possível acessar a câmera. Verifique as permissões e o uso de HTTPS.", "error");
         setLiveStatus("● ERRO AO ABRIR CÂMERA", false);
     }
 }
@@ -167,7 +167,7 @@ function speakLiveReply(text) {
     window.speechSynthesis.speak(utterance);
 }
 
-// Envia o quadro atual da câmera + a pergunta (voz ou texto) para o backend
+// Envia o quadro atual da câmera + a pergunta (voz ou texto) via camada unificada ai/ai.js
 async function askAboutLiveVideo(questionText) {
     if (liveIsBusy) return;
     if (!liveStream) {
@@ -187,31 +187,42 @@ async function askAboutLiveVideo(questionText) {
     appendLiveFeedItem("user", prompt, frame.dataUrl);
 
     try {
-        const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                message: prompt,
-                image: { mimeType: frame.mimeType, data: frame.data },
-                toolId: "live",
-                aiMode: "fast",
-                systemPrompt: NEXUS_TOOLS.live.systemPrompt,
-                history: liveHistory.slice(-6)
-            })
-        });
+        let reply = "";
+        if (typeof callNexusBackend === "function") {
+            reply = await callNexusBackend(
+                prompt,
+                "live",
+                liveHistory.slice(-6),
+                "fast",
+                { mimeType: frame.mimeType, data: frame.data }
+            );
+        } else {
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    message: prompt,
+                    image: { mimeType: frame.mimeType, data: frame.data },
+                    toolId: "live",
+                    aiMode: "fast",
+                    systemPrompt: typeof NEXUS_TOOLS !== "undefined" ? NEXUS_TOOLS.live?.systemPrompt : "",
+                    history: liveHistory.slice(-6)
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "Erro ao analisar o vídeo.");
+            reply = data.reply || "";
+        }
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Erro ao analisar o vídeo.");
-
-        const reply = (data.reply || "Não consegui identificar.").trim();
-        appendLiveFeedItem("assistant", reply);
+        const cleanReply = (reply || "Não consegui identificar.").trim();
+        appendLiveFeedItem("assistant", cleanReply);
 
         // Guarda na memória curta da sessão ao vivo
         liveHistory.push({ role: "user", content: prompt });
-        liveHistory.push({ role: "assistant", content: reply });
+        liveHistory.push({ role: "assistant", content: cleanReply });
 
         setLiveStatus("● AO VIVO — FALANDO RESPOSTA", true);
-        speakLiveReply(reply);
+        speakLiveReply(cleanReply);
     } catch (err) {
         appendLiveFeedItem("assistant", `Erro: ${err.message}`);
         showToast(err.message, "error");

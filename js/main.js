@@ -1,9 +1,26 @@
+function isLocalhostHost() {
+    const host = window.location?.hostname || "";
+    return host === "localhost" || host === "127.0.0.1" || host === "";
+}
+
 async function checkServerHealth() {
     const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
     const modelLabel = document.getElementById("modelLabel");
     const dashboardAiStatus = document.getElementById("dashboardAiStatus");
     const dashboardProvider = document.getElementById("dashboardProvider");
+
+    if (!isLocalhostHost()) {
+        if (statusText) statusText.textContent = "Online (Netlify)";
+        if (modelLabel) modelLabel.textContent = "Netlify Fn";
+        if (dashboardProvider) dashboardProvider.textContent = "Netlify / Multi";
+        if (dashboardAiStatus) {
+            dashboardAiStatus.textContent = "Online";
+            dashboardAiStatus.classList.remove("error-text");
+        }
+        if (statusDot) statusDot.style.background = "#10f5a0";
+        return;
+    }
 
     try {
         const res = await fetch("/api/status");

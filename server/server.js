@@ -1,26 +1,27 @@
-// // Importa módulos nativos e o framework Express para o servidor local
+// Importa módulos nativos e o framework Express para o servidor local
 const path = require("path");
 const express = require("express");
 
-// // Carrega as variáveis de ambiente (.env) a partir da raiz do projeto
+// Carrega as variáveis de ambiente (.env) antes de inicializar o Firebase
 require("dotenv").config({ path: path.resolve(__dirname, "..", ".env") });
 
-// // Inicializa a aplicação Express e define a porta padrão
+const { logSearch } = require("../netlify/functions/firebase");
+
+// Inicializa a aplicação Express e define a porta padrão
 const app = express();
 const PORT = process.env.PORT || 3000;
 const rootDir = path.resolve(__dirname, "..");
 
-// // Permite receber JSON até 15 MB (necessário para imagens/frames em Base64)
+// Permite receber JSON até 15 MB (necessário para imagens/frames em Base64)
 app.use(express.json({ limit: "15mb" }));
 
-// // Serve os arquivos estáticos do frontend (HTML, CSS, JS, assets)
+// Serve os arquivos estáticos do frontend (HTML, CSS, JS, assets)
 app.use(express.static(rootDir));
 
 // =========================================
-// // CONFIGURAÇÃO MULTI-PROVEDOR (GEMINI + GROQ + OPENROUTER + OPENAI)
+// CONFIGURAÇÃO MULTI-PROVEDOR (GEMINI + GROQ + OPENROUTER + OPENAI)
 // =========================================
 
-// // Lê e separa chaves caso GROQ_API_KEY ou OPENAI_API_KEY contenham prefixos diferentes
 const rawGroqOrOpenAI = (process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || "").trim();
 const groqKey = rawGroqOrOpenAI.startsWith("gsk_") ? rawGroqOrOpenAI : "";
 const openAIKey =
@@ -34,7 +35,6 @@ const openRouterKey = (
 ).trim();
 const preferredProvider = (process.env.AI_PROVIDER || "auto").trim().toLowerCase();
 
-// // Tabela de provedores suportados (as listas de modelos são atualizadas automaticamente ao iniciar)
 const PROVIDERS = {
   gemini: {
     id: "gemini",
@@ -98,7 +98,6 @@ const PROVIDERS = {
   }
 };
 
-// // Parâmetros de criatividade e limite de tokens por modo selecionado na interface
 const MODE_CONFIG = {
   balanced: { temperature: 0.35, maxTokens: 2048 },
   deep: { temperature: 0.15, maxTokens: 2600 },
@@ -106,7 +105,6 @@ const MODE_CONFIG = {
   fast: { temperature: 0.3, maxTokens: 1400 }
 };
 
-// // Ajustes finos de temperatura por ferramenta
 const TOOL_TEMP_OVERRIDES = {
   codigo: 0.15,
   terminal: 0.12,
@@ -115,16 +113,14 @@ const TOOL_TEMP_OVERRIDES = {
   ideias: 0.85
 };
 
-// // Cache temporário de pausa para modelos que retornaram erro ou limite de taxa
 const modelCooldown = new Map();
 let lastActiveInfo = { provider: null, model: null };
 let discoveryPromise = null;
 
 // =========================================
-// // DESCOBERTA AUTOMÁTICA DE MODELOS ATIVOS NA CONTA
+// DESCOBERTA AUTOMÁTICA DE MODELOS ATIVOS
 // =========================================
 
-// // Dá prioridade aos modelos Gemini mais rápidos e compatíveis com texto + visão
 function scoreGeminiModel(id) {
   const lower = id.toLowerCase();
   let score = 0;
@@ -137,9 +133,7 @@ function scoreGeminiModel(id) {
   return score;
 }
 
-// // Consulta /models no Gemini e na Groq para usar apenas modelos reais e evitar erro 404
 async function discoverProviderModels() {
-  // // 1. Descoberta automática para Google Gemini
   if (PROVIDERS.gemini.apiKey) {
     try {
       const url = `${PROVIDERS.gemini.baseUrl}/models?key=${encodeURIComponent(PROVIDERS.gemini.apiKey)}`;
@@ -153,7 +147,6 @@ async function discoverProviderModels() {
             const id = (m.name || "").replace(/^models\//, "").toLowerCase();
             if (!methods.includes("generateContent")) return false;
             if (!id.includes("gemini")) return false;
-            // // Ignora modelos de embedding, áudio puro, vídeo ou imagem gerada
             if (/embedding|imagen|veo|tts|audio|aqa|robotics|computer-use/.test(id)) return false;
             return true;
           })
@@ -175,7 +168,6 @@ async function discoverProviderModels() {
     }
   }
 
-  // // 2. Descoberta automática para Groq
   if (PROVIDERS.groq.apiKey) {
     try {
       const res = await fetch(`${PROVIDERS.groq.baseUrl}/models`, {
@@ -217,7 +209,6 @@ async function discoverProviderModels() {
   }
 }
 
-// // Garante que a descoberta de modelos já tenha sido executada antes de responder
 async function ensureModelsDiscovered() {
   if (!discoveryPromise) {
     discoveryPromise = discoverProviderModels();
@@ -225,7 +216,6 @@ async function ensureModelsDiscovered() {
   await discoveryPromise;
 }
 
-// // Verifica se um modelo ainda está em período de pausa temporária
 function isModelInCooldown(key) {
   const until = modelCooldown.get(key);
   if (!until) return false;
@@ -236,12 +226,10 @@ function isModelInCooldown(key) {
   return true;
 }
 
-// // Coloca um modelo em pausa temporária após falha
 function markModelCooldown(key, ms = 120_000) {
   modelCooldown.set(key, Date.now() + ms);
 }
 
-// // Valida e limpa o payload de imagem recebido do frontend
 function sanitizeImagePayload(image) {
   if (!image || typeof image !== "object") return null;
   const mimeType = typeof image.mimeType === "string" ? image.mimeType.trim() : "";
@@ -250,7 +238,6 @@ function sanitizeImagePayload(image) {
   return { mimeType, data };
 }
 
-// // Monta a fila ordenada de provedores e modelos candidatos (usando visionModels quando há foto)
 function buildCandidateQueue(mode = "balanced", requireVision = false) {
   const safeMode = MODE_CONFIG[mode] ? mode : "balanced";
   const defaultOrder = ["gemini", "groq", "openrouter", "openai"];
@@ -285,7 +272,6 @@ function buildCandidateQueue(mode = "balanced", requireVision = false) {
     }
   }
 
-  // // Se todos os modelos candidatos estiverem em cooldown, limpa e tenta novamente
   if (queue.length === 0) {
     modelCooldown.clear();
     for (const pid of providerOrder) {
@@ -306,27 +292,20 @@ function buildCandidateQueue(mode = "balanced", requireVision = false) {
   return queue;
 }
 
-// // Devolve a lista resumida dos provedores que têm chave configurada no .env
 function getConfiguredProviders() {
   return Object.values(PROVIDERS)
     .filter(p => Boolean(p.apiKey))
     .map(p => ({ id: p.id, name: p.name, defaultModel: p.models.balanced[0] }));
 }
 
-// // Regras gerais aplicadas a todas as respostas da NEXUS
 const CLEAN_FORMAT_RULE =
   "REGRAS OBRIGATÓRIAS:\n" +
-  "1. Responda sempre em português do Brasil com clareza, precisão e Markdown limpo.\n" +
-  "2. CONTEXTO DA CONVERSA: Leia SEMPRE as mensagens anteriores antes de responder.\n" +
+  "1. Responda sempre em português de forma clara, objetiva e com Markdown limpo.\n" +
+  "2. CONTEXTO OBRIGATÓRIO: A conversa já está em andamento na mesma sessão. Nunca diga que não entendeu nem peça para repetir quando o usuário fizer uma pergunta curta, incompleta ou com erro de digitação (ex.: 'quantos exitem', 'e esse?', 'qual o preço?', 'e o ano?'): interpreta SEMPRE a pergunta à luz da última resposta da NEXUS e da última mensagem do usuário.\n" +
   "3. ANÁLISE DE IMAGENS E VÍDEO: Quando o usuário enviar uma foto ou quadro de câmera, identifique detalhes visuais (marca, modelo, ano aproximado de carros, objetos, textos) e responda diretamente à pergunta.";
 
-// =========================================
-// // PREPARAÇÃO DE MENSAGENS E REQUISIÇÃO IA
-// =========================================
-
-// // Monta a instrução do sistema incluindo memória do usuário e data/hora local
 function buildSystemInstruction({ systemPrompt, userMemory = "" }) {
-  const nowRef = new Intl.DateTimeFormat("pt-BR", {
+  const nowRef = new Intl.DateTimeFormat("pt-PT", {
     dateStyle: "full",
     timeStyle: "short",
     timeZone: "America/Sao_Paulo"
@@ -344,7 +323,6 @@ function buildSystemInstruction({ systemPrompt, userMemory = "" }) {
   );
 }
 
-// // Normaliza o histórico evitando duplicações e alternando papéis corretamente
 function normalizeHistory(history = [], currentMessage = "") {
   if (!Array.isArray(history)) return [];
 
@@ -357,10 +335,13 @@ function normalizeHistory(history = [], currentMessage = "") {
         item.content.trim().length > 0 &&
         !item.isError
     )
-    .slice(-16)
-    .map(item => ({ role: item.role, content: item.content.trim() }));
+    .slice(-20)
+    .map(item => ({
+      role: item.role,
+      content: item.content.trim().slice(0, 4000)
+    }));
 
-  const trimmedCurrent = currentMessage.trim();
+  const trimmedCurrent = String(currentMessage || "").trim();
   if (
     cleaned.length > 0 &&
     cleaned[cleaned.length - 1].role === "user" &&
@@ -372,16 +353,15 @@ function normalizeHistory(history = [], currentMessage = "") {
   const merged = [];
   for (const item of cleaned) {
     if (merged.length > 0 && merged[merged.length - 1].role === item.role) {
-      merged[merged.length - 1].content += `\n${item.content}`;
+      merged[merged.length - 1].content += `\n\n${item.content}`;
     } else {
-      merged.push(item);
+      merged.push({ ...item });
     }
   }
 
   return merged;
 }
 
-// // Define a temperatura final combinando modo e ferramenta
 function resolveTemperature(mode, toolId) {
   if (mode === "creative") return 0.85;
   if (mode === "deep") return 0.15;
@@ -389,7 +369,6 @@ function resolveTemperature(mode, toolId) {
   return (MODE_CONFIG[mode] || MODE_CONFIG.balanced).temperature;
 }
 
-// // Monta os cabeçalhos HTTP necessários para APIs compatíveis com OpenAI
 function buildProviderHeaders(provider) {
   const headers = {
     "Content-Type": "application/json",
@@ -402,7 +381,17 @@ function buildProviderHeaders(provider) {
   return headers;
 }
 
-// // Executa chamada nativa para a API REST do Google Gemini (com ou sem stream/busca/imagem)
+function triggerSearchLog({ userId, userName, toolId, prompt }) {
+  logSearch({
+    userId: userId || "anonimo",
+    userName: userName || "Visitante",
+    toolId: toolId || "chat",
+    prompt
+  }).catch(err => {
+    console.warn("[Firestore] Falha ao registrar pesquisa:", err?.message || err);
+  });
+}
+
 async function callGeminiNative({
   provider,
   model,
@@ -464,7 +453,6 @@ async function callGeminiNative({
   });
 }
 
-// // Tenta gerar resposta percorrendo os candidatos com failover automático
 async function openCompletionWithFailover({
   message,
   image = null,
@@ -518,7 +506,6 @@ async function openCompletionWithFailover({
           useSearch: enableSearch
         });
 
-        // // Se o modelo rejeitar google_search com 400, tenta novamente sem busca
         if (!response.ok && response.status === 400 && enableSearch) {
           response = await callGeminiNative({
             provider: candidate.provider,
@@ -537,7 +524,6 @@ async function openCompletionWithFailover({
           usedSearch = true;
         }
       } else {
-        // // Formato multimodal OpenAI/Groq: envia texto + imagem em Base64 quando houver foto
         const userContent = safeImage
           ? [
               { type: "text", text: message.trim() },
@@ -579,7 +565,7 @@ async function openCompletionWithFailover({
         if ([400, 404, 429, 500, 502, 503].includes(response.status)) {
           markModelCooldown(candidate.cacheKey, response.status === 429 ? 60_000 : 120_000);
           console.warn(
-            `[NEXUS Failover] ${candidate.provider.name}/${candidate.model} falhou (${response.status}). Tentando próximo...`
+            `[NEXUS Failover] ${candidate.provider.name}/${candidate.model} falhou (${response.status}): ${errMsg}`
           );
           lastError = err;
           continue;
@@ -619,10 +605,9 @@ async function openCompletionWithFailover({
 }
 
 // =========================================
-// // ROTAS DA API HTTP E STREAMING SSE
+// ROTAS DA API HTTP E STREAMING SSE
 // =========================================
 
-// // Lista modelos disponíveis na conta de cada provedor configurado
 app.get("/api/models", async (req, res) => {
   const result = {};
 
@@ -658,7 +643,6 @@ app.get("/api/models", async (req, res) => {
   res.json(result);
 });
 
-// // Retorna o estado atual do servidor e provedores configurados
 app.get("/api/status", async (req, res) => {
   await ensureModelsDiscovered();
   const configured = getConfiguredProviders();
@@ -676,7 +660,6 @@ app.get("/api/status", async (req, res) => {
   });
 });
 
-// // Rota principal de streaming em tempo real (Server-Sent Events)
 app.post("/api/chat/stream", async (req, res) => {
   const {
     message = "",
@@ -685,7 +668,9 @@ app.post("/api/chat/stream", async (req, res) => {
     history = [],
     toolId = "chat",
     aiMode = "balanced",
-    userMemory = ""
+    userMemory = "",
+    userId = "anonimo",
+    userName = "Visitante"
   } = req.body;
 
   const safeImage = sanitizeImagePayload(image);
@@ -700,14 +685,16 @@ app.post("/api/chat/stream", async (req, res) => {
     return res.status(400).json({ error: "Envie uma mensagem ou uma imagem válida." });
   }
 
+  triggerSearchLog({ userId, userName, toolId, prompt: finalMessage });
+
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders?.();
 
   const abortController = new AbortController();
-  req.on("close", () => {
-    if (!res.writableEnded) {
+  res.on("close", () => {
+    if (!res.writableFinished) {
       abortController.abort();
     }
   });
@@ -775,7 +762,7 @@ app.post("/api/chat/stream", async (req, res) => {
             }
           }
         } catch {
-          // // Ignora fragmentos JSON incompletos no meio do chunk
+          // Ignora fragmentos JSON incompletos no meio do chunk
         }
       }
     }
@@ -805,7 +792,6 @@ app.post("/api/chat/stream", async (req, res) => {
   }
 });
 
-// // Rota JSON direta para consultas pontuais (ex.: Câmera Ao Vivo)
 app.post("/api/chat", async (req, res) => {
   try {
     const {
@@ -815,7 +801,9 @@ app.post("/api/chat", async (req, res) => {
       history = [],
       toolId = "chat",
       aiMode = "balanced",
-      userMemory = ""
+      userMemory = "",
+      userId = "anonimo",
+      userName = "Visitante"
     } = req.body;
 
     const safeImage = sanitizeImagePayload(image);
@@ -829,6 +817,8 @@ app.post("/api/chat", async (req, res) => {
     if (!finalMessage) {
       return res.status(400).json({ error: "Envie uma mensagem ou uma imagem válida." });
     }
+
+    triggerSearchLog({ userId, userName, toolId, prompt: finalMessage });
 
     const { response, provider, model, sources } = await openCompletionWithFailover({
       message: finalMessage,
@@ -871,7 +861,6 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// // Inicia o servidor HTTP e dispara a descoberta automática de modelos
 app.listen(PORT, async () => {
   await ensureModelsDiscovered();
   const configured = getConfiguredProviders();
