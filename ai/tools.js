@@ -1,8 +1,8 @@
 // =========================================
-// // DEFINIÇÃO DAS FERRAMENTAS E COMUNICAÇÃO COM O BACKEND
+// DEFINIÇÃO DAS FERRAMENTAS E COMUNICAÇÃO COM O BACKEND
 // =========================================
 
-// // Configuração de cada módulo da NEXUS e sua instrução especializada
+// Configuração de cada módulo da NEXUS e sua instrução especializada
 const NEXUS_TOOLS = {
     chat: {
         name: "Chat IA",
@@ -56,12 +56,12 @@ const NEXUS_TOOLS = {
     }
 };
 
-// // Devolve o nome de exibição da ferramenta
+// Devolve o nome de exibição da ferramenta
 function getToolName(toolId) {
     return NEXUS_TOOLS[toolId]?.name || "Chat IA";
 }
 
-// // Extrai texto de estruturas compatíveis com o formato OpenAI
+// Extrai texto de estruturas compatíveis com o formato OpenAI
 function extractDeltaText(parsed) {
     const choice = parsed?.choices?.[0];
     if (!choice) return "";
@@ -80,7 +80,7 @@ function extractDeltaText(parsed) {
     return "";
 }
 
-// // Envia mensagem (e foto opcional) para /api/chat/stream e lê o stream SSE
+// Envia mensagem (e foto opcional) para /api/chat/stream e lê o stream SSE
 async function streamNexusBackend({
     message,
     image = null,
@@ -115,6 +115,7 @@ async function streamNexusBackend({
         throw new Error(errData.error || `Falha HTTP ${response.status} ao falar com o servidor.`);
     }
 
+    // Se o backend devolver JSON direto em vez de stream contínuo, entrega a resposta imediatamente
     const contentType = response.headers.get("content-type") || "";
     if (!response.body || contentType.includes("application/json")) {
         const data = await response.json().catch(() => ({}));
@@ -138,7 +139,7 @@ async function streamNexusBackend({
     let metaInfo = null;
     let streamErrorMessage = "";
 
-    // // Processa cada evento recebido pelo stream
+    // Processa cada evento recebido pelo stream SSE
     while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -184,12 +185,12 @@ async function streamNexusBackend({
         }
     }
 
-    // // Se houve erro explícito no stream e nenhum texto foi gerado, lança esse erro real
+    // Se houve erro explícito no stream e nenhum texto foi gerado, lança esse erro real
     if (streamErrorMessage && !fullText.trim()) {
         throw new Error(streamErrorMessage);
     }
 
-    // // Fallback direto em /api/chat caso o stream termine sem texto
+    // Fallback direto em /api/chat caso o stream termine sem texto
     if (!fullText.trim()) {
         const fallbackRes = await fetch("/api/chat", {
             method: "POST",
@@ -231,7 +232,7 @@ async function streamNexusBackend({
     };
 }
 
-// // Executa chamada simples em JSON para /api/chat
+// Executa chamada simples em JSON para /api/chat
 async function callNexusBackend(message, toolId, history = [], aiMode = "balanced", image = null) {
     const safeTool = NEXUS_TOOLS[toolId] ? toolId : "chat";
     const toolConfig = NEXUS_TOOLS[safeTool];
@@ -259,7 +260,7 @@ async function callNexusBackend(message, toolId, history = [], aiMode = "balance
     return data.reply;
 }
 
-// // Função auxiliar mantida para compatibilidade com chamadas legadas
+// Função auxiliar mantida para compatibilidade com chamadas legadas
 async function processTool(toolId, message, history = [], aiMode = "balanced") {
     return callNexusBackend(message, toolId, history, aiMode, null);
 }

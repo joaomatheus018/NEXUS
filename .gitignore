@@ -1,5 +1,5 @@
-# Dependências do npm
+# Informa ao Git para ignorar a pasta node_modules (onde ficam os pacotes baixados pelo npm), evitando enviar milhares de arquivos pesados para o GitHub
 node_modules/
 
-# Chaves e configurações privadas
+# Informa ao Git para ignorar o arquivo .env (onde ficam suas chaves secretas de API), garantindo que ninguém veja suas credenciais no repositório público
 .env

@@ -1,22 +1,31 @@
+// Importa a função logSearch para guardar o histórico de pesquisas no Firestore
 const { logSearch } = require("./firebase");
+
+// Lê a chave genérica e identifica automaticamente a qual provedor pertence pelo prefixo
 const rawGroqOrOpenAI = (process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || "").trim();
+// Chaves da Groq começam por "gsk_"
 const groqKey = rawGroqOrOpenAI.startsWith("gsk_") ? rawGroqOrOpenAI : "";
+// Chaves da OpenAI começam por "sk-", excluindo "sk-or-" (OpenRouter)
 const openAIKey =
   rawGroqOrOpenAI.startsWith("sk-") && !rawGroqOrOpenAI.startsWith("sk-or-")
     ? rawGroqOrOpenAI
     : "";
+// Lê a chave específica do Google Gemini nas variáveis de ambiente do Netlify
 const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+// Lê a chave do OpenRouter (ou deteta-a caso tenha sido colocada na variável genérica)
 const openRouterKey = (
   process.env.OPENROUTER_API_KEY ||
   (rawGroqOrOpenAI.startsWith("sk-or-") ? rawGroqOrOpenAI : "")
 ).trim();
+// Define o provedor preferencial ("auto" usa a ordem padrão de failover)
 const preferredProvider = (process.env.AI_PROVIDER || "auto").trim().toLowerCase();
 
+// Catálogo dos provedores de IA suportados pela função serverless no Netlify
 const PROVIDERS = {
   gemini: {
     id: "gemini",
     name: "Google Gemini",
-    type: "gemini-native",
+    type: "gemini-native", // Formato nativo da API REST do Google Gemini
     supportsVision: true,
     apiKey: geminiKey,
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
@@ -31,7 +40,7 @@ const PROVIDERS = {
   groq: {
     id: "groq",
     name: "Groq LPU",
-    type: "openai-compatible",
+    type: "openai-compatible", // Segue o padrão OpenAI Chat Completions
     supportsVision: true,
     apiKey: groqKey,
     baseUrl: "https://api.groq.com/openai/v1",
@@ -41,7 +50,7 @@ const PROVIDERS = {
       creative: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b"],
       fast: ["llama-3.1-8b-instant", "qwen/qwen3-32b", "openai/gpt-oss-20b"]
     },
-    visionModels: []
+    visionModels: [] // Preenchido automaticamente durante a descoberta de modelos
   },
   openrouter: {
     id: "openrouter",
@@ -75,6 +84,7 @@ const PROVIDERS = {
   }
 };
 
+// Parâmetros de temperatura (criatividade) e limite de tokens para cada modo do chat
 const MODE_CONFIG = {
   balanced: { temperature: 0.35, maxTokens: 2048 },
   deep: { temperature: 0.15, maxTokens: 2600 },
@@ -82,6 +92,7 @@ const MODE_CONFIG = {
   fast: { temperature: 0.3, maxTokens: 1400 }
 };
 
+// Sobrescreve a temperatura quando o utilizador está num módulo especializado
 const TOOL_TEMP_OVERRIDES = {
   codigo: 0.15,
   terminal: 0.12,
@@ -90,14 +101,17 @@ const TOOL_TEMP_OVERRIDES = {
   ideias: 0.85
 };
 
+// Regras de sistema anexadas a todos os pedidos para garantir idioma, contexto e leitura visual
 const CLEAN_FORMAT_RULE =
   "REGRAS OBRIGATÓRIAS:\n" +
   "1. Responda sempre em português do Brasil com clareza, precisão e Markdown limpo.\n" +
   "2. CONTEXTO DA CONVERSA: Leia SEMPRE as mensagens anteriores antes de responder.\n" +
   "3. ANÁLISE DE IMAGENS E VÍDEO: Quando o usuário enviar uma foto ou quadro de câmera, identifique detalhes visuais e responda diretamente à pergunta.";
 
+// Guarda a promessa de descoberta de modelos para reutilizar enquanto a função estiver quente (warm) na nuvem
 let discoveryPromise = null;
 
+// Pontua os modelos Gemini disponíveis para priorizar os mais rápidos e estáveis (Flash/Pro)
 function scoreGeminiModel(id) {
   const lower = id.toLowerCase();
   let score = 0;
@@ -110,6 +124,7 @@ function scoreGeminiModel(id) {
   return score;
 }
 
+// Consulta as APIs do Gemini e da Groq para descobrir dinamicamente quais modelos estão ativos na conta
 async function discoverProviderModels() {
   if (PROVIDERS.gemini.apiKey) {
     try {
@@ -172,6 +187,7 @@ async function discoverProviderModels() {
   }
 }
 
+// Garante que a lista de modelos foi carregada antes de montar a fila de execução
 async function ensureModelsDiscovered() {
   if (!discoveryPromise) {
     discoveryPromise = discoverProviderModels();
@@ -179,6 +195,7 @@ async function ensureModelsDiscovered() {
   await discoveryPromise;
 }
 
+// Valida se o objeto da imagem recebida tem mimeType de imagem e dados em Base64
 function sanitizeImagePayload(image) {
   if (!image || typeof image !== "object") return null;
   const mimeType = typeof image.mimeType === "string" ? image.mimeType.trim() : "";
@@ -187,6 +204,7 @@ function sanitizeImagePayload(image) {
   return { mimeType, data };
 }
 
+// Constrói a fila ordenada de modelos candidatos (se houver imagem, filtra apenas modelos com visão)
 function buildCandidateQueue(mode = "balanced", requireVision = false) {
   const safeMode = MODE_CONFIG[mode] ? mode : "balanced";
   const defaultOrder = ["gemini", "groq", "openrouter", "openai"];
@@ -219,6 +237,7 @@ function buildCandidateQueue(mode = "balanced", requireVision = false) {
   return queue;
 }
 
+// Monta a instrução de sistema completa (prompt do módulo + regras fixas + memória + data/hora atual)
 function buildSystemInstruction({ systemPrompt, userMemory = "" }) {
   const nowRef = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "full",
@@ -238,6 +257,7 @@ function buildSystemInstruction({ systemPrompt, userMemory = "" }) {
   );
 }
 
+// Filtra e normaliza as últimas 16 mensagens do histórico, evitando mensagens consecutivas do mesmo autor
 function normalizeHistory(history = [], currentMessage = "") {
   if (!Array.isArray(history)) return [];
   const cleaned = history
@@ -252,6 +272,7 @@ function normalizeHistory(history = [], currentMessage = "") {
     .slice(-16)
     .map(item => ({ role: item.role, content: item.content.trim() }));
 
+  // Remove a mensagem atual do fim do histórico se ela já vier incluída pelo cliente
   const trimmedCurrent = currentMessage.trim();
   if (
     cleaned.length > 0 &&
@@ -261,6 +282,7 @@ function normalizeHistory(history = [], currentMessage = "") {
     cleaned.pop();
   }
 
+  // Junta mensagens seguidas com o mesmo role (user+user ou assistant+assistant)
   const merged = [];
   for (const item of cleaned) {
     if (merged.length > 0 && merged[merged.length - 1].role === item.role) {
@@ -272,6 +294,7 @@ function normalizeHistory(history = [], currentMessage = "") {
   return merged;
 }
 
+// Escolhe a temperatura final com base no modo e no módulo ativo
 function resolveTemperature(mode, toolId) {
   if (mode === "creative") return 0.85;
   if (mode === "deep") return 0.15;
@@ -279,6 +302,7 @@ function resolveTemperature(mode, toolId) {
   return (MODE_CONFIG[mode] || MODE_CONFIG.balanced).temperature;
 }
 
+// Formata a resposta HTTP no padrão exigido pelas Netlify Functions (statusCode, headers CORS e body JSON)
 function jsonResponse(statusCode, payload) {
   return {
     statusCode,
@@ -292,11 +316,14 @@ function jsonResponse(statusCode, payload) {
   };
 }
 
+// Ponto de entrada principal da função serverless no Netlify (/.netlify/functions/chat)
 export async function handler(event) {
+  // Responde a requisições preflight CORS dos navegadores
   if (event.httpMethod === "OPTIONS") {
     return jsonResponse(204, {});
   }
 
+  // Aceita apenas pedidos HTTP POST
   if (event.httpMethod !== "POST") {
     return jsonResponse(405, { error: "Método não permitido." });
   }
@@ -304,6 +331,7 @@ export async function handler(event) {
   try {
     await ensureModelsDiscovered();
 
+    // Extrai os dados enviados pelo frontend no corpo da requisição
     const body = JSON.parse(event.body || "{}");
     const {
       message = "",
@@ -318,6 +346,7 @@ export async function handler(event) {
     } = body;
 
     const safeImage = sanitizeImagePayload(image);
+    // Define um texto padrão caso o utilizador envie apenas uma foto sem escrever nada
     const finalMessage =
       typeof message === "string" && message.trim()
         ? message.trim()
@@ -329,6 +358,7 @@ export async function handler(event) {
       return jsonResponse(400, { error: "Envie uma mensagem ou uma imagem válida." });
     }
 
+    // Regista o prompt no Firebase Firestore em segundo plano (sem bloquear a resposta)
     logSearch({
       userId,
       userName,
@@ -355,6 +385,7 @@ export async function handler(event) {
 
     let lastError = null;
 
+    // Percorre a fila de modelos até um deles responder com sucesso (Failover)
     for (const candidate of queue) {
       try {
         if (candidate.provider.type === "gemini-native") {
@@ -373,6 +404,7 @@ export async function handler(event) {
             { role: "user", parts: userParts }
           ];
 
+          // Função interna que chama a API do Gemini com ou sem Google Search ativado
           const runGemini = async withSearch => {
             const reqBody = {
               system_instruction: { parts: [{ text: systemInstruction }] },
@@ -398,6 +430,7 @@ export async function handler(event) {
           let resp = await runGemini(enableSearch);
           let usedSearch = enableSearch;
 
+          // Se falhar com erro 400 usando Google Search, repete a chamada sem pesquisa web
           if (!resp.ok && resp.status === 400 && enableSearch) {
             resp = await runGemini(false);
             usedSearch = false;
@@ -430,6 +463,7 @@ export async function handler(event) {
             sources
           });
         } else {
+          // Chamada para provedores compatíveis com OpenAI (Groq, OpenRouter, OpenAI)
           const userContent = safeImage
             ? [
                 { type: "text", text: finalMessage },
@@ -500,3 +534,74 @@ export async function handler(event) {
     });
   }
 }
+```[cite: 10]
+
+---
+
+### 2. `netlify/functions/firebase.js`
+
+```javascript
+// Importa o SDK administrativo oficial do Firebase para ambientes Node.js (servidor e serverless)
+const admin = require("firebase-admin");
+
+// Limpa e formata a chave privada (FIREBASE_PRIVATE_KEY) vinda do ficheiro .env ou do painel do Netlify
+function normalizePrivateKey(rawKey) {
+  if (!rawKey) return "";
+  let key = String(rawKey).trim();
+  // Remove aspas simples ou duplas externas caso tenham sido copiadas junto com a chave
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1);
+  }
+  // Converte "\n" literais (texto) em quebras de linha reais exigidas pelo certificado criptográfico
+  return key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
+}
+
+// Inicializa o Firebase Admin uma única vez (padrão Singleton) e devolve a instância do Firestore
+function getDb() {
+  // Verifica se já existe uma instância inicializada para evitar erro de duplicação
+  if (!admin.apps.length) {
+    const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
+    const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || "").trim();
+    const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
+
+    // Garante que todas as credenciais obrigatórias da conta de serviço existem
+    if (!projectId || !clientEmail || !privateKey) {
+      throw new Error("Variáveis do Firebase Admin não configuradas.");
+    }
+
+    // Autentica a aplicação com as credenciais da conta de serviço do Firebase
+    admin.initializeApp({
+      credential: admin.credential.cert({
+        projectId,
+        clientEmail,
+        privateKey
+      })
+    });
+  }
+
+  // Retorna o cliente da base de dados Cloud Firestore
+  return admin.firestore();
+}
+
+// Grava um novo documento na coleção "search_logs" do Firestore sempre que alguém envia uma pergunta à IA
+async function logSearch({
+  userId = "anonimo",
+  userName = "Visitante",
+  toolId = "chat",
+  prompt = ""
+}) {
+  const db = getDb();
+
+  await db.collection("search_logs").add({
+    userId,
+    userName,
+    toolId,
+    // Limita o tamanho do prompt guardado a 2000 caracteres para poupar armazenamento
+    prompt: String(prompt || "").slice(0, 2000),
+    // Guarda a data e hora exatas geradas pelos servidores do Google
+    createdAt: admin.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+// Exporta as funções para serem usadas tanto pelo server.js local como pela função chat.js do Netlify
+module.exports = { getDb, logSearch };

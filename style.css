@@ -2,36 +2,39 @@
    RESET, FONTES E VARIÁVEIS DO TEMA NEXUS 3.0 FUTURISTA
    ========================================= */
 
+/* Reset universal: zera margens e espaçamentos padrão dos navegadores e faz o padding/borda não aumentarem o tamanho total das caixas */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/* :root guarda as variáveis globais (Design Tokens) de cores, transparências, bordas e fontes usadas no projeto inteiro */
 :root {
-    --bg-void: #020510;
-    --bg-surface: rgba(10, 18, 46, 0.76);
-    --bg-surface-strong: rgba(7, 13, 34, 0.94);
-    --bg-elevated: rgba(16, 28, 68, 0.86);
-    --neon-cyan: #00e5ff;
-    --neon-cyan-bright: #5cf8ff;
-    --neon-blue: #3b82f6;
-    --neon-purple: #a855f7;
-    --neon-pink: #f43f5e;
-    --neon-green: #10f5a0;
+    --bg-void: #020510;                         /* Fundo principal escuro (azul quase preto) */
+    --bg-surface: rgba(10, 18, 46, 0.76);       /* Fundo translúcido para cartões e painéis */
+    --bg-surface-strong: rgba(7, 13, 34, 0.94); /* Fundo mais opaco para áreas de maior leitura */
+    --bg-elevated: rgba(16, 28, 68, 0.86);      /* Fundo para elementos elevados/destacados */
+    --neon-cyan: #00e5ff;                       /* Cor primária neon ciano */
+    --neon-cyan-bright: #5cf8ff;                /* Ciano brilhante para destaques e hover */
+    --neon-blue: #3b82f6;                       /* Azul elétrico complementar */
+    --neon-purple: #a855f7;                     /* Roxo neon para gradientes e detalhes */
+    --neon-pink: #f43f5e;                       /* Rosa/vermelho usado em alertas e botões de parar/excluir */
+    --neon-green: #10f5a0;                      /* Verde neon para status online/ativo */
 
-    --text-main: #f8fbff;
-    --text-body: #e6eefc;
-    --text-soft: #c7d6f2;
-    --text-dim: #9db2d9;
+    --text-main: #f8fbff;                       /* Cor de texto principal (títulos e destaques) */
+    --text-body: #e6eefc;                       /* Cor padrão para textos de mensagens e parágrafos */
+    --text-soft: #c7d6f2;                       /* Texto secundário suave */
+    --text-dim: #9db2d9;                        /* Texto discreto (legendas, placeholders, rótulos) */
 
-    --line-cyan: rgba(0, 229, 255, 0.32);
-    --line-soft: rgba(148, 163, 184, 0.18);
-    --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-    --font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
-    --font-mono: "JetBrains Mono", Consolas, monospace;
+    --line-cyan: rgba(0, 229, 255, 0.32);       /* Borda fina brilhante em ciano */
+    --line-soft: rgba(148, 163, 184, 0.18);     /* Borda sutil para divisórias */
+    --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif; /* Fonte padrão da interface */
+    --font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;                 /* Fonte futurista para títulos */
+    --font-mono: "JetBrains Mono", Consolas, monospace;                               /* Fonte monoespaçada para códigos e atalhos */
 }
 
+/* Tema de Alto Contraste: sobrescreve as variáveis de cor quando a classe .high-contrast é ativada no <body> via JS */
 body.high-contrast {
     --bg-void: #010308;
     --bg-surface: rgba(8, 12, 26, 0.97);
@@ -45,52 +48,60 @@ body.high-contrast {
     --line-soft: rgba(186, 205, 238, 0.3);
 }
 
+/* Reduz a opacidade das luzes e do canvas neural no modo alto contraste para não atrapalhar a leitura */
 body.high-contrast .ambient-orb,
 body.high-contrast #neuralCanvas {
     opacity: 0.14;
 }
 
+/* Configurações base do corpo da página: fonte, fundo, altura mínima (100dvh ajusta melhor em celulares) e suavização de fontes */
 body {
     font-family: var(--font-sans);
     background: var(--bg-void);
     color: var(--text-main);
     min-height: 100vh;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: hidden; /* Evita barra de rolagem horizontal acidental */
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
 
+/* Estilização personalizada da barra de rolagem (largura e altura) */
 ::-webkit-scrollbar {
     width: 7px;
     height: 7px;
 }
 
+/* Trilho (fundo) da barra de rolagem */
 ::-webkit-scrollbar-track {
     background: rgba(2, 5, 16, 0.8);
 }
 
+/* Parte móvel (polegar) da barra de rolagem com gradiente ciano/roxo */
 ::-webkit-scrollbar-thumb {
     background: linear-gradient(180deg, rgba(0, 229, 255, 0.55), rgba(168, 85, 247, 0.55));
     border-radius: 999px;
 }
 
+/* Destaque da barra de rolagem ao passar o mouse */
 ::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(180deg, rgba(92, 248, 255, 0.85), rgba(168, 85, 247, 0.85));
 }
 
+/* Camada fixa de fundo que cria a grade tecnológica (grid) e o degradê radial atrás de toda a aplicação */
 .background-overlay {
     position: fixed;
-    inset: 0;
+    inset: 0; /* Ocupa top, right, bottom e left = 0 */
     overflow: hidden;
     background:
         linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
         radial-gradient(circle at 50% -15%, #12245c 0%, #050a1e 50%, #02040d 100%);
     background-size: 42px 42px, 42px 42px, 100% 100%;
-    z-index: -1;
+    z-index: -1; /* Fica atrás de todo o conteúdo */
 }
 
+/* Efeito de linhas horizontais sutis (scanlines estilo monitor futurista) sobre o fundo */
 .background-overlay::after {
     content: "";
     position: absolute;
@@ -101,9 +112,10 @@ body {
         transparent 3px,
         rgba(0, 229, 255, 0.015) 4px
     );
-    pointer-events: none;
+    pointer-events: none; /* Garante que não bloqueie cliques */
 }
 
+/* Canvas HTML5 onde o JavaScript desenha as partículas/conexões neurais animadas */
 #neuralCanvas {
     position: absolute;
     inset: 0;
@@ -113,6 +125,7 @@ body {
     pointer-events: none;
 }
 
+/* Esferas de luz desfocadas no fundo que flutuam suavemente (efeito aurora/glow) */
 .ambient-orb {
     position: absolute;
     border-radius: 50%;
@@ -122,6 +135,7 @@ body {
     animation: orbDrift 18s ease-in-out infinite alternate;
 }
 
+/* Posição e cor da primeira esfera de luz (ciano no topo esquerdo) */
 .orb-1 {
     width: 520px;
     height: 520px;
@@ -130,6 +144,7 @@ body {
     background: radial-gradient(circle, var(--neon-cyan), transparent 70%);
 }
 
+/* Posição e cor da segunda esfera de luz (roxa à direita, com atraso na animação) */
 .orb-2 {
     width: 560px;
     height: 560px;
@@ -139,6 +154,7 @@ body {
     animation-delay: -6s;
 }
 
+/* Posição e cor da terceira esfera de luz (azul na parte inferior) */
 .orb-3 {
     width: 460px;
     height: 460px;
@@ -152,12 +168,14 @@ body {
    LAYOUT PRINCIPAL E SIDEBAR HOLOGRÁFICA
    ========================================= */
 
+/* Container flexível que organiza a barra lateral (sidebar) e o conteúdo principal lado a lado */
 .app-container {
     display: flex;
     min-height: 100vh;
     min-height: 100dvh;
 }
 
+/* Barra lateral fixa à esquerda com efeito de vidro fosco (backdrop-filter: blur) */
 .sidebar {
     width: 288px;
     min-width: 288px;
@@ -172,9 +190,10 @@ body {
     backdrop-filter: blur(28px);
     box-shadow: 18px 0 54px rgba(0, 0, 0, 0.65), inset -1px 0 0 rgba(92, 248, 255, 0.14);
     z-index: 100;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); /* Animação suave ao abrir/fechar no celular */
 }
 
+/* Cabeçalho da sidebar contendo o logotipo e o nome NEXUS */
 .sidebar-header {
     display: flex;
     align-items: center;
@@ -183,6 +202,7 @@ body {
     border-bottom: 1px solid rgba(0, 229, 255, 0.16);
 }
 
+/* Moldura quadrada arredondada com brilho neon ao redor do ícone da marca */
 .brand-logo-ring {
     width: 46px;
     height: 46px;
@@ -195,6 +215,7 @@ body {
     box-shadow: 0 0 26px rgba(0, 229, 255, 0.32), inset 0 0 12px rgba(92, 248, 255, 0.18);
 }
 
+/* Tamanho e sombra luminosa da imagem da logo dentro da moldura */
 .brand-logo-ring img {
     width: 28px;
     height: 28px;
@@ -202,6 +223,7 @@ body {
     filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.65));
 }
 
+/* Título principal "NEXUS" com texto preenchido por gradiente (background-clip: text) */
 .sidebar-header h1 {
     font-family: var(--font-display);
     font-size: 22px;
@@ -212,6 +234,7 @@ body {
     -webkit-text-fill-color: transparent;
 }
 
+/* Subtítulo pequeno abaixo do nome NEXUS */
 .sidebar-header span {
     font-size: 9.5px;
     font-weight: 700;
@@ -219,6 +242,7 @@ body {
     color: var(--neon-cyan);
 }
 
+/* Botão de destaque "Nova Conversa" na parte superior da sidebar */
 .new-chat-button {
     margin: 16px 16px 12px;
     padding: 12px 14px;
@@ -237,12 +261,14 @@ body {
     transition: 0.22s ease;
 }
 
+/* Efeito ao passar o mouse no botão de Nova Conversa: sobe levemente e intensifica o brilho */
 .new-chat-button:hover {
     border-color: var(--neon-cyan-bright);
     box-shadow: 0 0 36px rgba(0, 229, 255, 0.45), 0 0 20px rgba(168, 85, 247, 0.35);
     transform: translateY(-2px);
 }
 
+/* Etiqueta que mostra o atalho de teclado (ex: Ctrl+K) dentro do botão */
 .shortcut-badge {
     margin-left: auto;
     padding: 2px 6px;
@@ -254,10 +280,12 @@ body {
     color: var(--neon-cyan-bright);
 }
 
+/* Área dos links de navegação principais da sidebar */
 .sidebar-navigation {
     padding: 0 14px;
 }
 
+/* Título de seção dentro da sidebar (ex: "NAVEGAÇÃO", "HISTÓRICO") */
 .navigation-title {
     display: block;
     font-size: 10.5px;
@@ -267,6 +295,7 @@ body {
     padding: 10px 8px 6px;
 }
 
+/* Botão individual de cada aba/módulo no menu lateral */
 .nav-item {
     width: 100%;
     display: flex;
@@ -285,12 +314,14 @@ body {
     transition: 0.2s ease;
 }
 
+/* Ícone dentro de cada item do menu */
 .nav-item img {
     width: 20px;
     height: 20px;
     object-fit: contain;
 }
 
+/* Estado ativo ou hover do item de menu: ganha fundo gradiente e uma barra brilhante na esquerda */
 .nav-item:hover,
 .nav-item.active {
     color: #ffffff;
@@ -299,6 +330,7 @@ body {
     box-shadow: inset 3px 0 0 var(--neon-cyan-bright), 0 6px 18px rgba(0, 229, 255, 0.12);
 }
 
+/* Seção do histórico de conversas na sidebar (flex: 1 faz ocupar todo o espaço vertical restante) */
 .sidebar-history {
     padding: 6px 14px 12px;
     flex: 1;
@@ -307,6 +339,7 @@ body {
     overflow: hidden;
 }
 
+/* Linha superior do histórico com o título e o botão "Limpar" */
 .history-header-row {
     display: flex;
     align-items: center;
@@ -314,6 +347,7 @@ body {
     padding-right: 4px;
 }
 
+/* Botão vermelho discreto para apagar todo o histórico */
 .clear-all-btn {
     border: 1px solid rgba(244, 63, 94, 0.38);
     background: rgba(244, 63, 94, 0.12);
@@ -332,6 +366,7 @@ body {
     color: #ffffff;
 }
 
+/* Caixa de pesquisa para filtrar conversas salvas */
 .history-search-box {
     display: flex;
     align-items: center;
@@ -344,6 +379,7 @@ body {
     transition: 0.2s ease;
 }
 
+/* Destaca a borda da busca quando o usuário clica para digitar (:focus-within) */
 .history-search-box:focus-within {
     border-color: var(--neon-cyan);
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
@@ -371,6 +407,7 @@ body {
     color: var(--text-dim);
 }
 
+/* Lista rolável que contém os itens de conversas antigas */
 .history-list {
     flex: 1;
     overflow-y: auto;
@@ -380,6 +417,7 @@ body {
     padding-right: 2px;
 }
 
+/* Aviso exibido quando ainda não existem conversas salvas */
 .empty-history {
     padding: 14px 10px;
     font-size: 12.5px;
@@ -389,6 +427,7 @@ body {
     text-align: center;
 }
 
+/* Linha de cada conversa salva (contém o botão de abrir e o botão de lixeira) */
 .history-row {
     display: flex;
     align-items: center;
@@ -406,9 +445,10 @@ body {
     border-color: rgba(0, 229, 255, 0.42);
 }
 
+/* Área clicável para carregar a conversa */
 .history-item {
     flex: 1;
-    min-width: 0;
+    min-width: 0; /* Permite que o texto longo seja cortado com reticências (...) */
     padding: 7px 8px;
     display: flex;
     align-items: center;
@@ -429,6 +469,7 @@ body {
     gap: 2px;
 }
 
+/* Título da conversa com corte automático em "..." caso ultrapasse a largura */
 .history-item-title {
     overflow: hidden;
     white-space: nowrap;
@@ -436,6 +477,7 @@ body {
     font-weight: 500;
 }
 
+/* Etiqueta pequena mostrando o módulo/modo daquela conversa */
 .history-item-tag {
     font-size: 10px;
     color: var(--neon-cyan);
@@ -449,10 +491,12 @@ body {
     color: var(--neon-cyan);
 }
 
+/* Ícone de estrela amarela para conversas favoritadas */
 .history-item i.fav-star {
     color: #facc15;
 }
 
+/* Botão individual para excluir apenas uma conversa do histórico */
 .history-delete-btn {
     width: 28px;
     height: 28px;
@@ -479,6 +523,7 @@ body {
     height: 14px;
 }
 
+/* Rodapé fixo da sidebar com informações do perfil do usuário */
 .sidebar-footer {
     padding: 13px 16px;
     border-top: 1px solid rgba(0, 229, 255, 0.16);
@@ -491,6 +536,7 @@ body {
     gap: 10px;
 }
 
+/* Avatar quadrado arredondado com gradiente ciano-roxo */
 .user-avatar {
     width: 38px;
     height: 38px;
@@ -524,6 +570,7 @@ body {
    BOTÕES E BARRA SUPERIOR
    ========================================= */
 
+/* Botão quadrado padrão para ícones (anexar, microfone, configurações, etc.) */
 .icon-button {
     width: 38px;
     height: 38px;
@@ -557,6 +604,7 @@ body {
     transform: translateY(-1px);
 }
 
+/* Estado ativo de um botão de ícone (ex: microfone gravando ou conversa favoritada) */
 .icon-button.active {
     background: rgba(0, 229, 255, 0.28);
     border-color: var(--neon-cyan-bright);
@@ -564,6 +612,7 @@ body {
     box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
 }
 
+/* Botão principal de chamada para ação (CTA) com gradiente vibrante */
 .primary-cta-btn {
     padding: 11px 18px;
     display: inline-flex;
@@ -591,6 +640,7 @@ body {
     height: 16px;
 }
 
+/* Botão secundário mais discreto (usado em cancelar, fechar ou ações auxiliares) */
 .secondary-btn {
     padding: 10px 16px;
     border-radius: 11px;
@@ -610,11 +660,13 @@ body {
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
 }
 
+/* Botões de abrir/fechar menu mobile ficam ocultos em telas grandes (desktop) */
 .sidebar-close,
 .menu-toggle {
     display: none;
 }
 
+/* Área principal à direita da sidebar (ocupa 100% menos os 288px da barra lateral) */
 .main-content {
     width: calc(100% - 288px);
     min-height: 100vh;
@@ -624,6 +676,7 @@ body {
     flex-direction: column;
 }
 
+/* Barra superior fixa no topo da tela (sticky) com breadcrumb, status do sistema e notificações */
 .topbar {
     height: 70px;
     padding: 0 32px;
@@ -645,6 +698,7 @@ body {
     gap: 11px;
 }
 
+/* Caminho de navegação atual (ex: NEXUS > Dashboard) */
 .breadcrumb {
     display: flex;
     align-items: center;
@@ -664,6 +718,7 @@ body {
     color: var(--neon-cyan);
 }
 
+/* Pílula informativa mostrando o modelo/provedor conectado */
 .security-badge {
     display: inline-flex;
     align-items: center;
@@ -691,6 +746,7 @@ body {
     object-fit: contain;
 }
 
+/* Indicador de status do sistema na barra superior */
 .system-status {
     display: flex;
     align-items: center;
@@ -703,6 +759,7 @@ body {
     color: var(--text-body);
 }
 
+/* Bolinha verde pulsante ao lado do texto de status */
 .status-dot {
     width: 8px;
     height: 8px;
@@ -712,6 +769,7 @@ body {
     animation: pulseGlow 2.2s infinite ease-in-out;
 }
 
+/* Janela flutuante (popover) de notificações que abre abaixo do ícone de sino */
 .notification-popover {
     position: fixed;
     top: 76px;
@@ -757,6 +815,7 @@ body {
    DASHBOARD E PAINÉIS CYBER-GLASS COM SPOTLIGHT
    ========================================= */
 
+/* Container centralizado da tela inicial (Dashboard) */
 .dashboard-section {
     width: 100%;
     max-width: 1460px;
@@ -764,6 +823,7 @@ body {
     padding: 30px 32px 42px;
 }
 
+/* Classe reutilizável para cartões com efeito de vidro escuro e borda neon */
 .nexus-panel {
     position: relative;
     background: linear-gradient(145deg, rgba(13, 24, 66, 0.85), rgba(6, 11, 32, 0.94));
@@ -775,6 +835,7 @@ body {
     overflow: hidden;
 }
 
+/* Efeito Spotlight: cria um foco de luz radial que segue o cursor (--mouse-x e --mouse-y atualizados via JS) */
 .nexus-panel::before {
     content: "";
     position: absolute;
@@ -789,10 +850,12 @@ body {
     pointer-events: none;
 }
 
+/* Mostra o foco de luz somente quando o mouse está sobre o painel */
 .nexus-panel:hover::before {
     opacity: 1;
 }
 
+/* Banner de boas-vindas no topo do Dashboard */
 .welcome-section {
     display: flex;
     align-items: center;
@@ -805,6 +868,7 @@ body {
     box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52), 0 0 42px rgba(0, 229, 255, 0.12);
 }
 
+/* Etiqueta superior acima do título de boas-vindas */
 .section-tag {
     display: inline-flex;
     align-items: center;
@@ -819,6 +883,7 @@ body {
     color: var(--neon-cyan-bright);
 }
 
+/* Título responsivo (clamp ajusta automaticamente entre 30px e 44px conforme o tamanho da tela) */
 .welcome-section h2 {
     margin-top: 14px;
     font-family: var(--font-display);
@@ -827,6 +892,7 @@ body {
     letter-spacing: -0.6px;
 }
 
+/* Destaque em gradiente dentro do título de boas-vindas */
 .welcome-section h2 span {
     background: linear-gradient(90deg, var(--neon-cyan-bright), #7dd3fc, #d8b4fe);
     -webkit-background-clip: text;
@@ -849,6 +915,7 @@ body {
     gap: 12px;
 }
 
+/* Faixa informativa roxa ao lado do botão principal no banner */
 .progress-strip {
     display: inline-flex;
     align-items: center;
@@ -867,6 +934,7 @@ body {
     object-fit: contain;
 }
 
+/* Container do núcleo holográfico animado (reator/esfera de IA no canto direito do banner) */
 .ai-core-container {
     width: 184px;
     height: 184px;
@@ -878,18 +946,21 @@ body {
     transition: transform 0.3s ease, filter 0.3s ease;
 }
 
+/* Estilo base dos anéis giratórios ao redor do núcleo */
 .core-ring {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
 }
 
+/* Anel externo tracejado girando no sentido horário */
 .outer-ring {
     inset: 2px;
     border: 1.5px dashed rgba(92, 248, 255, 0.65);
     animation: coreSpin 16s linear infinite;
 }
 
+/* Anel intermediário girando mais rápido */
 .middle-ring {
     inset: 14px;
     border: 1.5px solid rgba(59, 130, 246, 0.45);
@@ -897,6 +968,7 @@ body {
     animation: coreSpin 10s linear infinite;
 }
 
+/* Anel interno roxo girando no sentido anti-horário (reverse) */
 .inner-ring {
     inset: 26px;
     border: 1.5px solid rgba(168, 85, 247, 0.72);
@@ -905,6 +977,7 @@ body {
     animation: coreSpin 7s linear infinite reverse;
 }
 
+/* Brilho colorido giratório atrás do ícone central do núcleo */
 .core-glow {
     position: absolute;
     width: 124px;
@@ -916,6 +989,7 @@ body {
     animation: coreSpin 8s linear infinite;
 }
 
+/* Ícone central flutuante do núcleo de IA */
 .ai-core-container img {
     width: 88px;
     height: 88px;
@@ -926,6 +1000,7 @@ body {
     filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.8));
 }
 
+/* Grade de 3 colunas para os cartões de estatísticas */
 .statistics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -933,6 +1008,7 @@ body {
     margin-top: 22px;
 }
 
+/* Cartão individual de estatística */
 .stat-card {
     min-height: 106px;
     padding: 22px 24px;
@@ -949,6 +1025,7 @@ body {
     transform: translateY(-3px);
 }
 
+/* Caixa do ícone dentro do cartão de estatística */
 .stat-icon {
     width: 52px;
     height: 52px;
@@ -959,6 +1036,7 @@ body {
     flex-shrink: 0;
 }
 
+/* Variações de cor para os ícones de estatísticas */
 .stat-icon.cyan {
     color: var(--neon-cyan-bright);
     background: rgba(0, 229, 255, 0.15);
@@ -999,6 +1077,7 @@ body {
     white-space: nowrap;
 }
 
+/* Classes utilitárias de cor para status online (verde) ou erro (vermelho) */
 .online-text {
     color: var(--neon-green) !important;
 }
@@ -1007,6 +1086,7 @@ body {
     color: #fb7185 !important;
 }
 
+/* Seção de módulos/ferramentas no Dashboard */
 .tools-section {
     margin-top: 34px;
 }
@@ -1030,6 +1110,7 @@ body {
     color: var(--text-dim);
 }
 
+/* Contador em formato de pílula ao lado do título da seção */
 .section-counter {
     padding: 6px 13px;
     border: 1px solid rgba(0, 229, 255, 0.45);
@@ -1042,12 +1123,14 @@ body {
     letter-spacing: 1.2px;
 }
 
+/* Grade de 3 colunas para os cartões de módulos especializados */
 .tools-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
 }
 
+/* Cartão clicável de cada módulo */
 .tool-card {
     min-height: 216px;
     padding: 24px;
@@ -1100,6 +1183,7 @@ body {
     color: var(--text-soft);
 }
 
+/* Link de ação na base do cartão (margin-top: auto empurra ele sempre para o fundo do card) */
 .tool-action {
     display: inline-flex;
     align-items: center;
@@ -1115,6 +1199,7 @@ body {
    CHAT, SELETOR DE MODO E MENSAGENS
    ========================================= */
 
+/* Seção do Chat: ocupa toda a altura da tela descontando os 70px da barra superior */
 .chat-section {
     position: relative;
     flex: 1;
@@ -1124,6 +1209,7 @@ body {
     flex-direction: column;
 }
 
+/* Cabeçalho interno do chat com o nome do módulo ativo, seletor de modo e botões de ação */
 .chat-header {
     padding: 14px 28px;
     display: flex;
@@ -1180,6 +1266,7 @@ body {
     flex-wrap: wrap;
 }
 
+/* Container dos botões de personalidade/modo da IA (Equilibrado, Preciso, Criativo, Turbo) */
 .ai-mode-selector {
     display: inline-flex;
     align-items: center;
@@ -1190,6 +1277,7 @@ body {
     border: 1px solid rgba(0, 229, 255, 0.22);
 }
 
+/* Cada botão de modo dentro do seletor */
 .mode-pill {
     display: inline-flex;
     align-items: center;
@@ -1216,6 +1304,7 @@ body {
     color: #ffffff;
 }
 
+/* Modo selecionado no momento */
 .mode-pill.active {
     background: linear-gradient(135deg, rgba(0, 229, 255, 0.26), rgba(168, 85, 247, 0.28));
     border-color: rgba(92, 248, 255, 0.55);
@@ -1229,6 +1318,7 @@ body {
     gap: 8px;
 }
 
+/* Tela de sobreposição que aparece quando o usuário arrasta um arquivo para soltar no chat (Drag & Drop) */
 .dropzone-overlay {
     position: absolute;
     inset: 0;
@@ -1241,6 +1331,7 @@ body {
     padding: 24px;
 }
 
+/* Caixa tracejada central da área de soltar arquivos */
 .dropzone-box {
     width: 100%;
     max-width: 460px;
@@ -1272,14 +1363,16 @@ body {
     color: var(--text-soft);
 }
 
+/* Área rolável onde as mensagens da conversa são exibidas */
 .chat-messages {
     flex: 1;
     padding: 26px 24px;
     overflow-y: auto;
     scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    -webkit-overflow-scrolling: touch; /* Rolagem fluida no iOS */
 }
 
+/* Cartão central de boas-vindas quando o chat está vazio */
 .welcome-message {
     max-width: 650px;
     margin: 38px auto;
@@ -1292,6 +1385,7 @@ body {
     text-align: center;
 }
 
+/* Círculo brilhante com ícone no topo da mensagem de boas-vindas */
 .welcome-orb {
     width: 76px;
     height: 76px;
@@ -1319,6 +1413,7 @@ body {
     line-height: 1.65;
 }
 
+/* Container dos botões de sugestão rápida de perguntas */
 .quick-prompts {
     margin-top: 22px;
     display: flex;
@@ -1327,6 +1422,7 @@ body {
     gap: 10px;
 }
 
+/* Pílula clicável de sugestão rápida */
 .quick-prompt-chip {
     padding: 10px 15px;
     border-radius: 999px;
@@ -1347,6 +1443,7 @@ body {
     box-shadow: 0 6px 20px rgba(0, 229, 255, 0.26);
 }
 
+/* Cartão padrão de mensagem (usado por padrão para respostas da IA) */
 .message {
     max-width: 890px;
     margin: 0 auto 18px;
@@ -1361,16 +1458,19 @@ body {
     animation: msgAppear 0.24s ease-out;
 }
 
+/* Variação visual para mensagens enviadas pelo usuário (tom roxo/índigo) */
 .message.user {
     border-color: rgba(192, 132, 252, 0.5);
     background: linear-gradient(135deg, rgba(28, 39, 96, 0.92), rgba(64, 24, 112, 0.86));
 }
 
+/* Variação visual para mensagens de erro (tom avermelhado) */
 .message.error-message {
     border-color: rgba(244, 63, 94, 0.65);
     background: rgba(68, 15, 34, 0.9);
 }
 
+/* Avatar quadrado ao lado de cada mensagem */
 .message-avatar {
     width: 38px;
     height: 38px;
@@ -1385,6 +1485,7 @@ body {
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
 }
 
+/* Avatar do usuário com gradiente roxo/rosa */
 .message.user .message-avatar {
     background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
     border-color: transparent;
@@ -1396,6 +1497,7 @@ body {
     min-width: 0;
 }
 
+/* Cabeçalho interno da mensagem (nome do autor, tags e botões de ação como Copiar/Ouvir) */
 .message-header-row {
     display: flex;
     align-items: center;
@@ -1427,6 +1529,7 @@ body {
     color: #fda4af;
 }
 
+/* Selo verde indicando que a resposta usou pesquisa em tempo real */
 .live-source-pill {
     display: inline-flex;
     align-items: center;
@@ -1440,6 +1543,7 @@ body {
     color: var(--neon-green);
 }
 
+/* Etiqueta discreta mostrando qual modelo de IA gerou a resposta */
 .model-meta-pill {
     padding: 2px 8px;
     border-radius: 999px;
@@ -1455,6 +1559,7 @@ body {
     gap: 6px;
 }
 
+/* Botões pequenos no canto da mensagem (Copiar, Ouvir áudio, Regenerar resposta) */
 .mini-action-btn {
     border: 1px solid rgba(0, 229, 255, 0.3);
     background: rgba(10, 20, 56, 0.92);
@@ -1480,12 +1585,14 @@ body {
     height: 13px;
 }
 
+/* Corpo de texto da mensagem */
 .message-body {
     font-size: 15px;
     line-height: 1.78;
     color: var(--text-body);
 }
 
+/* Parágrafos dentro da mensagem preservam quebras de linha (pre-wrap) e quebram palavras muito longas */
 .message-body p {
     margin-bottom: 12px;
     overflow-wrap: anywhere;
@@ -1506,11 +1613,13 @@ body {
     font-style: italic;
 }
 
+/* Estilização das fórmulas matemáticas renderizadas pela biblioteca KaTeX */
 .message-body .katex {
     font-size: 1.08em;
     color: #ffffff;
 }
 
+/* Caixa destacada para fórmulas matemáticas em bloco (centralizadas) */
 .message-body .katex-display {
     margin: 14px 0;
     padding: 12px 16px;
@@ -1521,6 +1630,7 @@ body {
     overflow-y: hidden;
 }
 
+/* Títulos gerados pelo parser Markdown nas respostas da IA */
 .reply-heading {
     margin: 18px 0 8px;
     font-family: var(--font-display);
@@ -1529,6 +1639,7 @@ body {
     color: var(--neon-cyan-bright);
 }
 
+/* Listas com marcadores ou numeradas dentro das respostas */
 .reply-list {
     margin: 8px 0 14px 22px;
     display: flex;
@@ -1539,6 +1650,7 @@ body {
     color: var(--text-body);
 }
 
+/* Bloco de citação (> texto) nas respostas da IA */
 .reply-quote {
     margin: 12px 0;
     padding: 12px 16px;
@@ -1549,6 +1661,7 @@ body {
     font-size: 14.5px;
 }
 
+/* Linha divisória horizontal dentro das respostas */
 .reply-hr {
     border: none;
     height: 1px;
@@ -1556,6 +1669,7 @@ body {
     background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.45), transparent);
 }
 
+/* Container com rolagem horizontal para tabelas geradas pela IA não quebrarem o layout no mobile */
 .table-wrapper {
     margin: 14px 0;
     overflow-x: auto;
@@ -1564,6 +1678,7 @@ body {
     background: rgba(5, 11, 28, 0.85);
 }
 
+/* Estilização da tabela Markdown */
 .reply-table {
     width: 100%;
     border-collapse: collapse;
@@ -1589,6 +1704,7 @@ body {
     border-bottom: none;
 }
 
+/* Trechos curtos de código no meio de uma frase (`código`) */
 .inline-code {
     padding: 2px 7px;
     border-radius: 6px;
@@ -1599,6 +1715,7 @@ body {
     color: #8df2ff;
 }
 
+/* Cartão escuro para blocos completos de código */
 .code-block-card {
     margin: 14px 0;
     border-radius: 14px;
@@ -1608,6 +1725,7 @@ body {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
 }
 
+/* Barra superior do bloco de código mostrando o nome da linguagem e o botão Copiar */
 .code-block-header {
     padding: 9px 14px;
     display: flex;
@@ -1623,6 +1741,7 @@ body {
     letter-spacing: 0.8px;
 }
 
+/* Botão "Copiar" dentro do cabeçalho do bloco de código */
 .copy-code-btn {
     padding: 4px 11px;
     border-radius: 7px;
@@ -1649,11 +1768,13 @@ body {
     background: transparent !important;
 }
 
+/* Garante que o Highlight.js use o fundo do nosso cartão escuro */
 .code-block-card code.hljs {
     background: transparent !important;
     padding: 0 !important;
 }
 
+/* Cursor piscante (▋) exibido enquanto a IA está digitando a resposta em streaming */
 .streaming-cursor::after {
     content: "▋";
     display: inline-block;
@@ -1662,6 +1783,7 @@ body {
     animation: blinkCursor 0.85s steps(2, start) infinite;
 }
 
+/* Animação de "digitando..." com 3 bolinhas coloridas */
 .typing-indicator {
     display: inline-flex;
     align-items: center;
@@ -1688,6 +1810,7 @@ body {
     background: var(--neon-purple);
 }
 
+/* Botão flutuante redondo para rolar rapidamente até a última mensagem do chat */
 .scroll-bottom-btn {
     position: absolute;
     bottom: 122px;
@@ -1712,11 +1835,13 @@ body {
     background: rgba(0, 229, 255, 0.24);
 }
 
+/* Área inferior onde fica a caixa de digitação (com suporte a safe-area de iPhones) */
 .chat-input-area {
     padding: 12px 28px calc(18px + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(180deg, transparent, rgba(2, 5, 16, 0.95));
 }
 
+/* Etiqueta de prévia quando um arquivo de texto/código é anexado */
 .attachment-preview {
     max-width: 900px;
     margin: 0 auto 8px;
@@ -1752,6 +1877,7 @@ body {
     color: #fb7185;
 }
 
+/* Caixa principal de envio de mensagem (contém os ícones de anexo/voz, o textarea e o botão enviar) */
 .chat-input-box {
     max-width: 900px;
     margin: 0 auto;
@@ -1767,11 +1893,13 @@ body {
     transition: 0.22s ease;
 }
 
+/* Aumenta o brilho ciano ao redor da caixa quando o usuário está digitando */
 .chat-input-box:focus-within {
     border-color: var(--neon-cyan-bright);
     box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65), 0 0 38px rgba(0, 229, 255, 0.34);
 }
 
+/* Campo de texto expansível onde o usuário escreve o prompt */
 .chat-input-box textarea {
     flex: 1;
     min-width: 0;
@@ -1780,7 +1908,7 @@ body {
     padding: 9px 6px;
     border: none;
     outline: none;
-    resize: none;
+    resize: none; /* Desativa o redimensionamento manual pois o JS ajusta a altura automaticamente */
     background: transparent;
     color: var(--text-main);
     font-family: var(--font-sans);
@@ -1792,6 +1920,7 @@ body {
     color: var(--text-dim);
 }
 
+/* Botão de enviar mensagem com gradiente neon */
 .send-button {
     width: 44px;
     height: 44px;
@@ -1819,6 +1948,7 @@ body {
     transform: none;
 }
 
+/* Botão vermelho de interromper (Stop) que substitui o botão enviar durante a geração */
 .stop-gen-button {
     width: 44px;
     height: 44px;
@@ -1845,6 +1975,7 @@ body {
     fill: currentColor;
 }
 
+/* Aviso discreto abaixo da caixa de entrada */
 .chat-disclaimer {
     margin-top: 9px;
     text-align: center;
@@ -1856,6 +1987,7 @@ body {
    MODAL DE CONFIGURAÇÕES & TOASTS
    ========================================= */
 
+/* Fundo escuro embaçado que cobre a tela inteira quando um modal é aberto */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -1868,6 +2000,7 @@ body {
     padding: 20px;
 }
 
+/* Janela central do modal de configurações */
 .modal-card {
     width: 100%;
     max-width: 560px;
@@ -1906,6 +2039,7 @@ body {
     gap: 16px;
 }
 
+/* Caixa de status da conexão/API dentro das configurações */
 .settings-status-box {
     padding: 13px 15px;
     border-radius: 12px;
@@ -1916,6 +2050,7 @@ body {
     color: var(--text-body);
 }
 
+/* Agrupamento de rótulo + campo de entrada no formulário de configurações */
 .settings-field {
     display: flex;
     flex-direction: column;
@@ -1949,6 +2084,7 @@ body {
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
 }
 
+/* Caixa roxa com dicas de uso dentro do modal */
 .settings-tip {
     display: flex;
     gap: 10px;
@@ -1977,6 +2113,7 @@ body {
     font-size: 11.5px;
 }
 
+/* Rodapé do modal com os botões de Salvar/Cancelar */
 .modal-footer {
     padding: 14px 24px 20px;
     display: flex;
@@ -1985,6 +2122,7 @@ body {
     border-top: 1px solid var(--line-soft);
 }
 
+/* Container no canto inferior direito onde aparecem os avisos temporários (Toasts) */
 .toast-container {
     position: fixed;
     bottom: 24px;
@@ -1996,6 +2134,7 @@ body {
     pointer-events: none;
 }
 
+/* Cartão individual de notificação Toast */
 .toast {
     pointer-events: auto;
     padding: 12px 16px;
@@ -2025,6 +2164,7 @@ body {
    UTILITÁRIOS E ANIMAÇÕES
    ========================================= */
 
+/* Classe utilitária usada pelo JS para esconder qualquer elemento imediatamente */
 .hidden {
     display: none !important;
 }
@@ -2033,36 +2173,43 @@ body {
     display: none;
 }
 
+/* Animação de flutuação lenta das esferas de luz do fundo */
 @keyframes orbDrift {
     0% { transform: translate(0, 0) scale(1); }
     100% { transform: translate(40px, 30px) scale(1.12); }
 }
 
+/* Animação de levitação suave do ícone central do núcleo de IA */
 @keyframes coreFloat {
     0%, 100% { transform: translateY(0) scale(1); }
     50% { transform: translateY(-7px) scale(1.04); }
 }
 
+/* Rotação contínua de 360 graus usada nos anéis do núcleo */
 @keyframes coreSpin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
 
+/* Entrada suave das mensagens e modais (sobe 8px enquanto aparece) */
 @keyframes msgAppear {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* Pulso das 3 bolinhas de "IA digitando" */
 @keyframes typingBounce {
     0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
     40% { transform: scale(1.15); opacity: 1; }
 }
 
+/* Piscar seco do cursor durante o streaming de texto */
 @keyframes blinkCursor {
     0%, 50% { opacity: 1; }
     51%, 100% { opacity: 0; }
 }
 
+/* Brilho pulsante da bolinha verde de status online */
 @keyframes pulseGlow {
     0%, 100% { box-shadow: 0 0 10px rgba(16, 245, 160, 0.7); }
     50% { box-shadow: 0 0 18px rgba(16, 245, 160, 1); }
@@ -2072,28 +2219,34 @@ body {
    RESPONSIVIDADE (DESKTOP, TABLET E MOBILE)
    ========================================= */
 
+/* Telas médias / tablets horizontais (até 1120px): muda a grade de ferramentas de 3 para 2 colunas */
 @media (max-width: 1120px) {
     .tools-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
+/* Tablets verticais e celulares (até 820px) */
 @media (max-width: 820px) {
+    /* Esconde a sidebar para fora da tela à esquerda */
     .sidebar {
         transform: translateX(-100%);
         width: 288px;
         max-width: 86vw;
     }
 
+    /* Quando o JS adiciona .open, a sidebar desliza para dentro da tela */
     .sidebar.open {
         transform: translateX(0);
     }
 
+    /* Mostra os botões de abrir/fechar o menu hambúrguer */
     .sidebar-close,
     .menu-toggle {
         display: inline-flex;
     }
 
+    /* Fundo escuro atrás da sidebar aberta no mobile para fechar ao tocar fora */
     .sidebar-backdrop.visible {
         display: block;
         position: fixed;
@@ -2102,6 +2255,7 @@ body {
         z-index: 90;
     }
 
+    /* Conteúdo principal passa a ocupar 100% da largura da tela */
     .main-content {
         width: 100%;
         margin-left: 0;
@@ -2121,6 +2275,7 @@ body {
         min-height: 175px;
     }
 
+    /* Diminui o núcleo animado para caber melhor em telas menores */
     .ai-core-container {
         width: 112px;
         height: 112px;
@@ -2131,6 +2286,7 @@ body {
         height: 60px;
     }
 
+    /* Estatísticas e ferramentas passam para 1 coluna (empilhados) */
     .statistics-grid,
     .tools-grid {
         grid-template-columns: 1fr;
@@ -2161,6 +2317,7 @@ body {
         border-radius: 15px;
     }
 
+    /* Divide os 4 modos da IA igualmente na largura da tela */
     .ai-mode-selector {
         flex: 1;
         display: grid;
@@ -2174,6 +2331,7 @@ body {
         font-size: 11px;
     }
 
+    /* Reorganiza a caixa de input no mobile: o campo de texto fica em cima e os botões na linha de baixo */
     .chat-input-box {
         flex-wrap: wrap;
         gap: 6px;
@@ -2181,7 +2339,7 @@ body {
     }
 
     .chat-input-box textarea {
-        order: -1;
+        order: -1; /* Joga o textarea para o topo da caixa */
         flex: 0 0 100%;
         min-height: 36px;
         padding: 6px 4px;
@@ -2196,10 +2354,11 @@ body {
     .stop-gen-button {
         width: 38px;
         height: 38px;
-        margin-left: auto;
+        margin-left: auto; /* Empurra o botão de enviar para o canto direito */
     }
 }
 
+/* Celulares pequenos (até 480px): oculta elementos decorativos para priorizar espaço */
 @media (max-width: 480px) {
     .ai-core-container,
     .security-badge,
@@ -2229,6 +2388,7 @@ body {
     color: var(--neon-cyan-bright);
 }
 
+/* Container principal do módulo Câmera Ao Vivo */
 .live-section {
     padding: 20px 24px 36px;
     max-width: 1400px;
@@ -2250,6 +2410,7 @@ body {
     margin-bottom: 20px;
 }
 
+/* Etiqueta de status da câmera (Desligada vs Ao Vivo) */
 .live-badge {
     display: inline-block;
     padding: 4px 12px;
@@ -2262,6 +2423,7 @@ body {
     margin-bottom: 8px;
 }
 
+/* Estado verde quando a câmera está transmitindo */
 .live-badge.live-on {
     background: rgba(16, 245, 160, 0.16);
     border: 1px solid rgba(16, 245, 160, 0.45);
@@ -2274,12 +2436,14 @@ body {
     flex-wrap: wrap;
 }
 
+/* Layout em 2 colunas: vídeo à esquerda (1.25fr) e controles/histórico à direita (1fr) */
 .live-grid {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
     gap: 20px;
 }
 
+/* Palco escuro onde o elemento <video> da webcam é exibido */
 .live-video-stage {
     position: relative;
     border-radius: 18px;
@@ -2300,6 +2464,7 @@ body {
     object-fit: cover;
 }
 
+/* Tela de aviso exibida sobre o vídeo enquanto a câmera está desligada */
 .live-video-placeholder {
     position: absolute;
     inset: 0;
@@ -2320,6 +2485,7 @@ body {
     color: var(--neon-cyan-bright);
 }
 
+/* Coluna direita com botões de voz, campo de texto e feed de respostas */
 .live-controls-panel {
     display: flex;
     flex-direction: column;
@@ -2356,6 +2522,7 @@ body {
     outline: none;
 }
 
+/* Histórico rolável das perguntas e análises feitas na câmera ao vivo */
 .live-feed {
     flex: 1;
     min-height: 200px;
@@ -2377,6 +2544,7 @@ body {
     margin: auto;
 }
 
+/* Cartão de resposta da IA dentro do feed da câmera ao vivo */
 .live-feed-item {
     padding: 10px 12px;
     border-radius: 12px;
@@ -2386,6 +2554,7 @@ body {
     line-height: 1.55;
 }
 
+/* Cartão da pergunta do usuário dentro do feed da câmera ao vivo */
 .live-feed-item.user {
     background: rgba(58, 28, 102, 0.74);
     border-color: rgba(192, 132, 252, 0.45);
@@ -2398,6 +2567,7 @@ body {
     margin-bottom: 4px;
 }
 
+/* Miniatura do frame capturado da câmera exibida junto à pergunta */
 .live-feed-thumb {
     width: 110px;
     height: 70px;
@@ -2407,6 +2577,7 @@ body {
     display: block;
 }
 
+/* Responsividade da Câmera Ao Vivo: empilha vídeo e controles em telas menores que 960px */
 @media (max-width: 960px) {
     .live-grid {
         grid-template-columns: 1fr;
@@ -2425,6 +2596,7 @@ body {
    PRÉVIA PEQUENA DA FOTO EM CIMA DO INPUT
    ========================================= */
 
+/* Caixa que mostra a miniatura da imagem anexada ou colada (Ctrl+V) acima do campo de texto */
 .image-preview-box {
     display: flex;
     align-items: center;
@@ -2443,6 +2615,7 @@ body {
     display: none !important;
 }
 
+/* Miniatura fixa de 52x52px para a imagem não ocupar a tela inteira antes de enviar */
 #imagePreviewThumb {
     width: 52px !important;
     height: 52px !important;
@@ -2476,6 +2649,7 @@ body {
     color: var(--text-soft, #94a3b8);
 }
 
+/* Botão "X" vermelho para remover a imagem anexada antes do envio */
 #removeImageBtn {
     background: rgba(239, 68, 68, 0.18);
     border: 1px solid rgba(239, 68, 68, 0.4);

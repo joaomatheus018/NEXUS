@@ -1,3 +1,4 @@
+// Chaves utilizadas para guardar conversas e preferências no localStorage do navegador
 const HISTORY_STORAGE_KEY = "nexus_conversations";
 const USER_PREFS_KEY = "nexus_user_prefs";
 
@@ -16,6 +17,7 @@ function getUserPrefs() {
     }
 }
 
+// Atualiza e salva parcialmente as preferências do usuário no localStorage
 function saveUserPrefs(partial) {
     const updated = { ...getUserPrefs(), ...partial };
     try {
@@ -40,6 +42,7 @@ function getAllConversations() {
     }
 }
 
+// Grava a lista completa de conversas no localStorage
 function saveAllConversations(conversations) {
     try {
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(conversations));
@@ -50,6 +53,7 @@ function saveAllConversations(conversations) {
     }
 }
 
+// Remove conversas vazias (sem mensagens) para manter o histórico limpo
 function cleanupEmptyConversations() {
     const conversations = getAllConversations();
     const cleaned = conversations.filter(
@@ -61,6 +65,7 @@ function cleanupEmptyConversations() {
     }
 }
 
+// Cria uma nova conversa com ID único (UUID) e coloca no topo da lista
 function createConversation(toolId = "chat") {
     const now = new Date().toISOString();
     const id =
@@ -84,17 +89,20 @@ function createConversation(toolId = "chat") {
     return conversation;
 }
 
+// Procura uma conversa específica pelo seu ID
 function getConversationById(id) {
     if (!id) return null;
     return getAllConversations().find(item => item.id === id) || null;
 }
 
+// Retorna a conversa mais recente pertencente a um módulo específico
 function getLatestConversationByTool(toolId) {
     return (
         getAllConversations().find(item => (item.toolId || "chat") === toolId) || null
     );
 }
 
+// Atualiza propriedades de uma conversa existente e renova o carimbo de data updatedAt
 function updateConversation(id, updates) {
     const conversations = getAllConversations();
     const index = conversations.findIndex(item => item.id === id);
@@ -110,12 +118,14 @@ function updateConversation(id, updates) {
     return conversations[index];
 }
 
+// Alterna o estado de favorito (estrela) de uma conversa
 function toggleFavoriteConversation(id) {
     const conv = getConversationById(id);
     if (!conv) return null;
     return updateConversation(id, { favorite: !conv.favorite });
 }
 
+// Adiciona uma nova mensagem à conversa e define automaticamente o título com base na 1ª pergunta do usuário
 function addMessageToConversation(id, message) {
     const conversation = getConversationById(id);
     if (!conversation) return null;
@@ -141,17 +151,19 @@ function addMessageToConversation(id, message) {
     return updateConversation(id, conversation);
 }
 
+// Exclui uma única conversa pelo ID
 function deleteConversation(id) {
     const filtered = getAllConversations().filter(item => item.id !== id);
     return saveAllConversations(filtered);
 }
 
+// Remove todo o histórico de conversas armazenado no navegador
 function clearAllConversations() {
     localStorage.removeItem(HISTORY_STORAGE_KEY);
     return true;
 }
 
-// Renderiza o histórico com filtro de busca e selo do módulo
+// Renderiza o histórico na barra lateral com filtro de busca, ordenação por favoritos e botão de exclusão
 function renderHistory(filterText = "") {
     const historyList = document.getElementById("historyList");
     const searchInput = document.getElementById("historySearchInput");

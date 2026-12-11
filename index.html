@@ -1,44 +1,60 @@
 <!DOCTYPE html>
+<!-- Define o documento como HTML5 e o idioma principal como Português do Brasil -->
 <html lang="pt-BR">
 <head>
     <!-- // Codificação e ajuste de tela para celular e computador -->
+    <!-- Garante suporte a acentos e caracteres especiais (UTF-8) -->
     <meta charset="UTF-8">
+    <!-- Faz o layout se adaptar corretamente à largura da tela de celulares e tablets -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Título exibido na aba do navegador -->
     <title>NEXUS | Central de Inteligência Artificial</title>
 
-    <!-- // Ícone da aba -->
+    <!-- // Ícone da aba (Favicon) -->
     <link rel="icon" href="assets/images/logo.png">
 
     <!-- // Fontes do Google Fonts -->
+    <!-- Pré-conecta aos servidores do Google para acelerar o carregamento das fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Importa as 3 famílias de fonte: JetBrains Mono (código), Plus Jakarta Sans (textos) e Space Grotesk (títulos) -->
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
     <!-- // Highlight.js para colorir blocos de código -->
+    <!-- Tema escuro (Tokyo Night) para destaque de sintaxe -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/tokyo-night-dark.min.css">
+    <!-- Script do Highlight.js (defer faz carregar sem travar a renderização da página) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
 
     <!-- // KaTeX para renderizar frações, raízes e fórmulas matemáticas reais -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <!-- Extensão que converte automaticamente expressões LaTeX ($...$ e $$...$$) no texto -->
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
     <!-- // Estilo principal e ícones Lucide -->
+    <!-- Conecta o arquivo style.css com toda a estilização da interface -->
     <link rel="stylesheet" href="style.css">
+    <!-- Carrega a biblioteca de ícones vetoriais Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <!-- // Fundo animado com rede neural -->
+    <!-- Camada fixa atrás de todo o sistema contendo a grade, o canvas animado e os brilhos ambientais -->
     <div class="background-overlay">
+        <!-- Tela de desenho 2D onde o animations.js renderiza partículas e conexões neurais -->
         <canvas id="neuralCanvas" aria-hidden="true"></canvas>
+        <!-- Três esferas de luz desfocadas que flutuam no fundo -->
         <div class="ambient-orb orb-1"></div>
         <div class="ambient-orb orb-2"></div>
         <div class="ambient-orb orb-3"></div>
     </div>
 
+    <!-- Container principal que organiza a barra lateral (sidebar) e o conteúdo à direita -->
     <div class="app-container">
         <!-- // MENU LATERAL (SIDEBAR) -->
         <aside class="sidebar" id="sidebar">
+            <!-- Cabeçalho da sidebar com logotipo, nome e versão -->
             <div class="sidebar-header">
                 <div class="brand-logo-ring">
                     <img src="assets/images/logo.png" alt="NEXUS">
@@ -47,19 +63,20 @@
                     <h1>NEXUS</h1>
                     <span>AI CENTRAL • v3.0</span>
                 </div>
+                <!-- Botão "X" visível apenas no celular para fechar o menu lateral -->
                 <button class="icon-button sidebar-close" id="sidebarClose" aria-label="Fechar menu">
                     <i data-lucide="x"></i>
                 </button>
             </div>
 
-            <!-- // Botão de nova conversa -->
+            <!-- // Botão de nova conversa (também acionado pelo atalho Ctrl+K) -->
             <button class="new-chat-button" id="newChatButton" title="Nova conversa (Ctrl+K)">
                 <i data-lucide="sparkles"></i>
                 <span>Nova conversa</span>
                 <kbd class="shortcut-badge">Ctrl+K</kbd>
             </button>
 
-            <!-- // Navegação entre todos os módulos (incluindo Câmera Ao Vivo) -->
+            <!-- // Navegação entre todos os módulos (cada data-section indica qual ambiente abrir no JS) -->
             <nav class="sidebar-navigation">
                 <span class="navigation-title">MÓDULOS</span>
 
@@ -98,26 +115,29 @@
                 </button>
             </nav>
 
-            <!-- // Histórico de conversas salvas -->
+            <!-- // Histórico de conversas salvas no localStorage -->
             <div class="sidebar-history">
                 <div class="history-header-row">
                     <span class="navigation-title">CONVERSAS RECENTES</span>
+                    <!-- Botão para apagar todas as conversas salvas -->
                     <button class="clear-all-btn" id="clearAllHistoryButton" title="Apagar todo o histórico">
                         Limpar
                     </button>
                 </div>
 
+                <!-- Campo de busca para filtrar conversas antigas pelo título -->
                 <div class="history-search-box">
                     <i data-lucide="search"></i>
                     <input type="text" id="historySearchInput" placeholder="Buscar conversa..." autocomplete="off">
                 </div>
 
+                <!-- Lista dinâmica preenchida pelo history.js com os chats salvos -->
                 <div class="history-list" id="historyList">
                     <p class="empty-history">Nenhuma conversa ainda</p>
                 </div>
             </div>
 
-            <!-- // Rodapé do usuário -->
+            <!-- // Rodapé do usuário e botão para abrir o modal de Configurações/Memória -->
             <div class="sidebar-footer">
                 <div class="user-profile">
                     <div class="user-avatar">
@@ -136,12 +156,14 @@
 
         <!-- // CONTEÚDO PRINCIPAL -->
         <main class="main-content">
-            <!-- // Barra superior -->
+            <!-- // Barra superior fixa (Topbar) -->
             <header class="topbar">
                 <div class="topbar-left">
+                    <!-- Botão hambúrguer visível apenas em telas menores para abrir a sidebar -->
                     <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu">
                         <i data-lucide="menu"></i>
                     </button>
+                    <!-- Indicador de localização atual (Breadcrumb) -->
                     <div class="breadcrumb">
                         <span>Workspace</span>
                         <i data-lucide="chevron-right"></i>
@@ -150,27 +172,31 @@
                 </div>
 
                 <div class="topbar-right">
+                    <!-- Botão que ativa/desativa o modo de Alto Contraste -->
                     <button class="icon-button" id="contrastToggleBtn" title="Alto Contraste" aria-label="Alto Contraste">
                         <i data-lucide="eye"></i>
                     </button>
 
+                    <!-- Exibe qual modelo de IA está ativo no servidor -->
                     <div class="security-badge" id="securityBadge" title="Modelo ativo">
                         <img src="assets/icons/seguranca.png" alt="">
                         <span id="modelLabel">Conectando...</span>
                     </div>
 
+                    <!-- Indicador visual (bolinha verde/vermelha) se o backend está online -->
                     <div class="system-status">
                         <span class="status-dot" id="statusDot"></span>
                         <span id="statusText">Verificando...</span>
                     </div>
 
+                    <!-- Botão que abre/fecha a central de avisos -->
                     <button class="icon-button" id="notificationButton" aria-label="Notificações">
                         <img src="assets/images/notification.png" alt="Notificações">
                     </button>
                 </div>
             </header>
 
-            <!-- // Popover de notificações -->
+            <!-- // Popover de notificações (começa oculto pela classe .hidden) -->
             <div class="notification-popover hidden" id="notificationPopover">
                 <div class="notification-header">
                     <img src="assets/images/notification.png" alt="">
@@ -183,8 +209,9 @@
                 </ul>
             </div>
 
-            <!-- // SEÇÃO 1: DASHBOARD -->
+            <!-- // SEÇÃO 1: DASHBOARD (Tela inicial com resumo, estatísticas e atalhos dos módulos) -->
             <section class="dashboard-section" id="dashboardSection">
+                <!-- Banner de boas-vindas com o núcleo animado à direita -->
                 <div class="welcome-section nexus-panel">
                     <div class="welcome-copy">
                         <span class="section-tag">
@@ -194,6 +221,7 @@
                         <h2>Bem-vindo à <span>NEXUS</span></h2>
                         <p>Sua central de inteligência artificial com busca em tempo real, análise de fotos, câmera ao vivo com voz e módulos especializados.</p>
                         <div class="welcome-actions-row">
+                            <!-- Atalho rápido para iniciar imediatamente um chat -->
                             <button class="primary-cta-btn" id="quickStartChatBtn">
                                 <i data-lucide="zap"></i>
                                 Começar conversa agora
@@ -205,6 +233,7 @@
                         </div>
                     </div>
 
+                    <!-- Núcleo holográfico giratório decorativo -->
                     <div class="ai-core-container">
                         <div class="core-ring outer-ring"></div>
                         <div class="core-ring middle-ring"></div>
@@ -214,7 +243,7 @@
                     </div>
                 </div>
 
-                <!-- // Cartões de estatísticas -->
+                <!-- // Cartões de estatísticas atualizados dinamicamente pelo dashboard.js -->
                 <div class="statistics-grid">
                     <article class="stat-card nexus-panel">
                         <div class="stat-icon cyan"><i data-lucide="message-square"></i></div>
@@ -241,7 +270,7 @@
                     </article>
                 </div>
 
-                <!-- // Grade de ferramentas -->
+                <!-- // Grade de ferramentas (cada data-tool abre o módulo correspondente) -->
                 <div class="tools-section">
                     <div class="section-heading">
                         <div>
@@ -304,7 +333,7 @@
                 </div>
             </section>
 
-            <!-- // SEÇÃO 2: CÂMERA AO VIVO (ÁUDIO + VÍDEO JUNTOS) -->
+            <!-- // SEÇÃO 2: CÂMERA AO VIVO (ÁUDIO + VÍDEO JUNTOS, controlada pelo js/live.js) -->
             <section class="live-section hidden" id="liveSection">
                 <div class="live-container nexus-panel">
                     <div class="live-header">
@@ -314,9 +343,11 @@
                             <p>Aponte a câmera para qualquer coisa (carro, objeto, texto, tela, planta) e pergunte falando.</p>
                         </div>
                         <div class="live-top-controls">
+                            <!-- Alterna entre câmera frontal (user) e traseira (environment) -->
                             <button type="button" class="secondary-btn" id="liveSwitchCamBtn" title="Trocar câmera frontal/traseira">
                                 <i data-lucide="refresh-cw"></i> Virar câmera
                             </button>
+                            <!-- Inicia ou encerra o stream da câmera -->
                             <button type="button" class="primary-cta-btn" id="liveToggleCamBtn">
                                 <i data-lucide="video"></i> Ligar câmera
                             </button>
@@ -326,7 +357,9 @@
                     <div class="live-grid">
                         <!-- // Área do vídeo ao vivo -->
                         <div class="live-video-stage">
+                            <!-- Elemento HTML5 que exibe a transmissão ao vivo da câmera -->
                             <video id="liveVideo" autoplay playsinline muted></video>
+                            <!-- Mensagem exibida enquanto a câmera ainda não foi ligada -->
                             <div class="live-video-placeholder" id="livePlaceholder">
                                 <i data-lucide="video-off"></i>
                                 <strong>Clique em "Ligar câmera" para iniciar</strong>
@@ -337,12 +370,15 @@
                         <!-- // Painel de controles de voz e resposta da IA -->
                         <div class="live-controls-panel">
                             <div class="live-voice-actions">
+                                <!-- Captura um frame do vídeo + reconhecimento de voz -->
                                 <button type="button" class="primary-cta-btn live-ask-btn" id="liveAskVoiceBtn" disabled>
                                     <i data-lucide="mic"></i> Perguntar por Voz
                                 </button>
+                                <!-- Modo diálogo contínuo: volta a ouvir assim que a IA termina de falar -->
                                 <button type="button" class="secondary-btn" id="liveContinuousBtn" disabled title="Ouve automaticamente após cada resposta">
                                     <i data-lucide="repeat"></i> Contínuo: OFF
                                 </button>
+                                <!-- Interrompe a leitura em voz alta (speechSynthesis) -->
                                 <button type="button" class="secondary-btn" id="liveStopSpeechBtn" title="Parar fala da IA">
                                     <i data-lucide="volume-x"></i> Silenciar
                                 </button>
@@ -367,7 +403,7 @@
                 </div>
             </section>
 
-            <!-- // SEÇÃO 3: CHAT IA -->
+            <!-- // SEÇÃO 3: CHAT IA (Compartilhada pelos módulos Chat, Código, Resumo, Ideias, Terminal e Arquivos) -->
             <section class="chat-section hidden" id="chatSection">
                 <div class="chat-header">
                     <div class="chat-title">
@@ -381,6 +417,7 @@
                     </div>
 
                     <div class="chat-header-controls">
+                        <!-- Seletor de comportamento/temperatura da IA -->
                         <div class="ai-mode-selector" id="aiModeSelector" role="group" aria-label="Modo da IA">
                             <button type="button" class="mode-pill active" data-mode="balanced"><i data-lucide="sparkles"></i> Equilibrado</button>
                             <button type="button" class="mode-pill" data-mode="deep"><i data-lucide="brain"></i> Preciso</button>
@@ -388,6 +425,7 @@
                             <button type="button" class="mode-pill" data-mode="fast"><i data-lucide="zap"></i> Turbo</button>
                         </div>
 
+                        <!-- Ações da conversa atual: favoritar, exportar em Markdown (.md) ou apagar -->
                         <div class="chat-header-actions">
                             <button class="icon-button" id="favoriteChatButton" title="Favoritar conversa"><img src="assets/icons/favorito.png" alt="Favoritar"></button>
                             <button class="icon-button" id="downloadChatButton" title="Baixar conversa (.md)"><img src="assets/icons/download.png" alt="Baixar"></button>
@@ -396,7 +434,7 @@
                     </div>
                 </div>
 
-                <!-- // Overlay de arrastar e soltar arquivos ou fotos -->
+                <!-- // Overlay de arrastar e soltar arquivos ou fotos (Drag & Drop) -->
                 <div class="dropzone-overlay hidden" id="dropzoneOverlay">
                     <div class="dropzone-box">
                         <i data-lucide="upload-cloud"></i>
@@ -405,22 +443,24 @@
                     </div>
                 </div>
 
-                <!-- // Mensagens do chat -->
+                <!-- // Área onde todas as bolhas de mensagem do usuário e da IA são renderizadas -->
                 <div class="chat-messages" id="chatMessages"></div>
 
-                <!-- // Botão rolar para o final -->
+                <!-- // Botão flutuante para rolar rapidamente até a última mensagem -->
                 <button class="scroll-bottom-btn hidden" id="scrollBottomBtn" title="Ir para o final">
                     <i data-lucide="arrow-down"></i>
                 </button>
 
                 <!-- // Área inferior de digitação, arquivos e fotos -->
                 <div class="chat-input-area">
+                    <!-- Barra de pré-visualização quando um arquivo de texto/código é anexado -->
                     <div class="attachment-preview hidden" id="attachmentPreview">
                         <i data-lucide="file-code"></i>
                         <span id="attachmentFileName">arquivo.txt</span>
                         <button type="button" id="removeAttachmentBtn" title="Remover anexo"><i data-lucide="x"></i></button>
                     </div>
 
+                    <!-- Cartão de miniatura quando uma imagem é anexada, tirada ou colada com Ctrl+V -->
                     <div class="image-preview-box hidden" id="imagePreviewBox">
                         <img id="imagePreviewThumb" src="" alt="Prévia da foto">
                         <div class="image-preview-info">
@@ -430,18 +470,24 @@
                         <button type="button" id="removeImageBtn" title="Remover foto"><i data-lucide="x"></i></button>
                     </div>
 
+                    <!-- Caixa principal de entrada do prompt -->
                     <div class="chat-input-box">
+                        <!-- Botão e input oculto para upload de arquivos de texto/código -->
                         <button class="icon-button" id="uploadButton" title="Anexar arquivo de texto/código"><img src="assets/icons/upload.png" alt=""></button>
                         <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.html,.css,.py,.sql,.xml,.yaml,.yml">
 
+                        <!-- Botão e input oculto para selecionar imagem da galeria -->
                         <button class="icon-button" id="uploadImageBtn" title="Enviar foto da galeria"><i data-lucide="image"></i></button>
                         <input type="file" id="imageFileInput" hidden accept="image/*">
 
+                        <!-- Botão para abrir a câmera (modal no PC ou câmera nativa no celular) -->
                         <button class="icon-button" id="takePhotoBtn" title="Tirar foto com a câmera"><i data-lucide="camera"></i></button>
                         <input type="file" id="cameraInput" hidden accept="image/*" capture="environment">
 
+                        <!-- Campo de texto que cresce automaticamente conforme o usuário digita -->
                         <textarea id="messageInput" rows="1" placeholder="Digite sua mensagem ou envie uma foto (ex: qual carro é esse?)..." autocomplete="off"></textarea>
 
+                        <!-- Botões de reconhecimento de voz, parar áudio, interromper resposta e enviar -->
                         <button class="icon-button" id="voiceButton" title="Comando por voz"><img src="assets/icons/voz.png" alt=""></button>
                         <button class="icon-button hidden" id="stopVoiceButton" title="Parar voz/áudio"><img src="assets/icons/stop.png" alt=""></button>
                         <button class="stop-gen-button hidden" id="stopGenButton" title="Parar geração"><i data-lucide="square"></i></button>
@@ -476,7 +522,7 @@
         </div>
     </div>
 
-    <!-- // Modal de Configurações e Memória -->
+    <!-- // Modal de Configurações e Memória (salva nome e instruções persistentes no localStorage) -->
     <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true">
         <div class="modal-card nexus-panel">
             <div class="modal-header">
@@ -487,6 +533,7 @@
                 <button class="icon-button" id="closeSettingsModal" aria-label="Fechar"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
+                <!-- Mostra status dos provedores configurados no backend -->
                 <div class="settings-status-box" id="settingsStatusBox">Carregando...</div>
                 <div class="settings-field">
                     <label for="userNameInput">Seu nome no Workspace</label>
@@ -504,17 +551,19 @@
         </div>
     </div>
 
+    <!-- Container onde aparecem as notificações flutuantes (Toasts) no canto inferior direito -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <!-- Fundo escuro atrás da sidebar quando aberta em telas mobile -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <!-- // Scripts de IA -->
+    <!-- // Scripts de IA (ordem importa: histórico e ferramentas carregam antes do motor de IA e chat) -->
     <script src="ai/history.js"></script>
     <script src="ai/tools.js"></script>
     <script src="ai/ai.js"></script>
     <script src="ai/chat.js"></script>
     <script src="ai/commands.js"></script>
 
-    <!-- // Scripts de Interface, Câmera de Foto e Câmera Ao Vivo -->
+    <!-- // Scripts de Interface, Câmera de Foto e Câmera Ao Vivo (main.js inicia tudo por último) -->
     <script src="js/camera.js"></script>
     <script src="js/live.js"></script>
     <script src="js/sidebar.js"></script>
@@ -523,7 +572,7 @@
     <script src="js/main.js"></script>
 
     <script>
-        // Ativa todos os ícones Lucide
+        // Ativa todos os ícones Lucide substituindo as tags <i data-lucide="..."> por SVGs
         lucide.createIcons();
     </script>
 </body>

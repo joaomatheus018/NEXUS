@@ -152,6 +152,7 @@ function speakLiveReply(text) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
 
+    // Remove símbolos de Markdown para a voz soar natural
     const cleanText = text.replace(/[#*`>_]+/g, "").trim();
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = "pt-BR";
@@ -288,6 +289,7 @@ liveToggleCamBtn?.addEventListener("click", () => {
     else startLiveCamera();
 });
 
+// Alterna entre câmera traseira ("environment") e frontal ("user")
 liveSwitchCamBtn?.addEventListener("click", () => {
     liveFacingMode = liveFacingMode === "environment" ? "user" : "environment";
     if (liveStream) startLiveCamera();
@@ -295,6 +297,7 @@ liveSwitchCamBtn?.addEventListener("click", () => {
 
 liveAskVoiceBtn?.addEventListener("click", startLiveVoiceQuestion);
 
+// Liga/desliga o modo de conversa contínua por voz
 liveContinuousBtn?.addEventListener("click", () => {
     liveContinuousMode = !liveContinuousMode;
     liveContinuousBtn.innerHTML = `<i data-lucide="repeat"></i> Contínuo: ${liveContinuousMode ? "ON" : "OFF"}`;
@@ -304,6 +307,7 @@ liveContinuousBtn?.addEventListener("click", () => {
     }
 });
 
+// Interrompe imediatamente a voz da IA e desliga o modo contínuo
 liveStopSpeechBtn?.addEventListener("click", () => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     liveContinuousMode = false;
@@ -313,6 +317,7 @@ liveStopSpeechBtn?.addEventListener("click", () => {
     }
 });
 
+// Envia pergunta digitada no campo de texto da Câmera Ao Vivo
 liveSendTextBtn?.addEventListener("click", () => {
     const text = liveTextInput?.value.trim() || "";
     if (!text) return;

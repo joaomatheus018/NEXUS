@@ -20,6 +20,7 @@ const capturePhotoBtn = document.getElementById("capturePhotoBtn");
 
 // Guarda a imagem pronta para ser enviada junto com a mensagem do chat
 let pendingImage = null;
+// Guarda o stream ativo da webcam quando o modal está aberto no desktop
 let photoModalStream = null;
 
 // Converte uma imagem para JPEG redimensionado e salva em pendingImage
@@ -33,7 +34,7 @@ function processImageFile(file) {
     reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-            // Limita o tamanho máximo para envio rápido e estável à IA
+            // Limita o tamanho máximo a 1280px no maior lado para envio rápido e estável à IA
             const maxSide = 1280;
             let width = img.width;
             let height = img.height;
@@ -44,6 +45,7 @@ function processImageFile(file) {
                 height = Math.round(height * ratio);
             }
 
+            // Desenha a imagem redimensionada num canvas oculto e exporta em JPEG (qualidade 85%)
             const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
@@ -53,11 +55,12 @@ function processImageFile(file) {
             const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
             pendingImage = {
                 mimeType: "image/jpeg",
-                data: dataUrl.split(",")[1],
-                dataUrl,
+                data: dataUrl.split(",")[1], // Extrai apenas a string Base64 pura
+                dataUrl, // Guarda o Data URL completo para exibir no chat
                 name: file.name || "foto.jpg"
             };
 
+            // Mostra a miniatura acima da caixa de texto
             if (imagePreviewThumb) imagePreviewThumb.src = dataUrl;
             imagePreviewBox?.classList.remove("hidden");
             messageInput?.focus();
@@ -81,7 +84,7 @@ function getPendingImage() {
     return pendingImage;
 }
 
-// Fecha o modal da câmera e libera a webcam
+// Fecha o modal da câmera e libera a webcam para apagar a luz da câmara
 function closeCameraModal() {
     if (photoModalStream) {
         photoModalStream.getTracks().forEach(track => track.stop());
@@ -94,11 +97,13 @@ function closeCameraModal() {
 // Abre a câmera do aparelho (usa input nativo no mobile ou getUserMedia no desktop)
 async function openCameraForPhoto() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    // No telemóvel, aciona diretamente a câmara nativa traseira do sistema operativo
     if (isMobile && cameraInput) {
         cameraInput.click();
         return;
     }
 
+    // Se o navegador não suportar getUserMedia, recorre ao seletor de ficheiros
     if (!navigator.mediaDevices?.getUserMedia || !cameraModal || !cameraVideo) {
         cameraInput?.click();
         return;
@@ -160,7 +165,7 @@ cameraInput?.addEventListener("change", () => {
 closeCameraBtn?.addEventListener("click", closeCameraModal);
 cancelCameraBtn?.addEventListener("click", closeCameraModal);
 
-// Permite colar imagens diretamente com Ctrl+V no campo de mensagem
+// Permite colar imagens/prints diretamente com Ctrl+V no campo de mensagem
 messageInput?.addEventListener("paste", event => {
     const items = event.clipboardData?.items || [];
     for (const item of items) {
@@ -175,7 +180,7 @@ messageInput?.addEventListener("paste", event => {
     }
 });
 
-// Expõe funções usadas por chat.js e commands.js
+// Expõe funções usadas por chat.js e commands.js no escopo global
 window.NEXUS_CAMERA = {
     processImageFile,
     clearPendingImage,

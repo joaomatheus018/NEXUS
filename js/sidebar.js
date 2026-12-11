@@ -2,6 +2,7 @@
 // CONTROLE DO MENU LATERAL (SIDEBAR) E NAVEGAÇÃO
 // =========================================
 
+// Referências dos elementos do menu lateral e das secções principais da página
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const sidebarClose = document.getElementById("sidebarClose");
@@ -28,7 +29,7 @@ menuToggle?.addEventListener("click", openSidebar);
 sidebarClose?.addEventListener("click", closeSidebar);
 sidebarBackdrop?.addEventListener("click", closeSidebar);
 
-// Filtra o histórico conforme você digita
+// Filtra o histórico conforme você digita na barra de pesquisa da sidebar
 historySearchInput?.addEventListener("input", () => {
     renderHistory(historySearchInput.value);
 });
@@ -37,7 +38,7 @@ historySearchInput?.addEventListener("input", () => {
 function navigateTo(section, options = {}) {
     const { switchConversation = true } = options;
 
-    // Esconde todas as telas principais
+    // Esconde todas as telas principais antes de mostrar a escolhida
     dashboardSection?.classList.add("hidden");
     chatSection?.classList.add("hidden");
     liveSection?.classList.add("hidden");

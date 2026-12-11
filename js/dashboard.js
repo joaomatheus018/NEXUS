@@ -1,3 +1,4 @@
+// Referências aos cartões de ferramentas e botões principais do Dashboard e Histórico
 const toolCards = document.querySelectorAll(".tool-card");
 const newChatButton = document.getElementById("newChatButton");
 const quickStartChatBtn = document.getElementById("quickStartChatBtn");
@@ -17,14 +18,17 @@ const settingsStatusBox = document.getElementById("settingsStatusBox");
 const userNameInput = document.getElementById("userNameInput");
 const userMemoryInput = document.getElementById("userMemoryInput");
 
+// Navega para o módulo selecionado no cartão do Dashboard
 function openTool(toolName) {
     navigateTo(toolName, { switchConversation: true });
 }
 
+// Liga o evento de clique em cada um dos 7 cartões de módulos do Dashboard
 toolCards.forEach(card => {
     card.addEventListener("click", () => openTool(card.dataset.tool));
 });
 
+// Inicia uma nova conversa limpa no módulo atual (ou no Chat IA por padrão)
 function startNewConversation() {
     const targetTool = currentTool || "chat";
     navigateTo(targetTool, { switchConversation: false });
@@ -36,12 +40,14 @@ function startNewConversation() {
 
 quickStartChatBtn?.addEventListener("click", startNewConversation);
 
+// Atualiza o contador numérico de conversas salvas no cartão de estatísticas do Dashboard
 function updateConversationCount() {
     if (conversationCount) {
         conversationCount.textContent = getAllConversations().length;
     }
 }
 
+// Exclui apenas a conversa atualmente aberta após confirmação
 function clearConversation() {
     if (!currentConversationId) {
         resetChatView();
@@ -58,6 +64,7 @@ function clearConversation() {
     showToast("Conversa excluída.");
 }
 
+// Apaga todo o histórico de conversas guardado no localStorage
 clearAllHistoryButton?.addEventListener("click", () => {
     if (getAllConversations().length === 0) return;
 
@@ -71,11 +78,13 @@ clearAllHistoryButton?.addEventListener("click", () => {
     showToast("Todo o histórico foi apagado.");
 });
 
+// Abre ou fecha o popover da Central de Avisos no topo direito
 notificationButton?.addEventListener("click", e => {
     e.stopPropagation();
     notificationPopover?.classList.toggle("hidden");
 });
 
+// Fecha o popover de notificações se o utilizador clicar fora dele
 document.addEventListener("click", e => {
     if (
         notificationPopover &&
@@ -87,6 +96,7 @@ document.addEventListener("click", e => {
 });
 
 // Modal de Configurações, Memória e Diagnóstico da API
+// Preenche os campos com as preferências atuais e consulta /api/status em tempo real
 async function openSettingsModal() {
     const prefs = getUserPrefs();
     if (userNameInput) userNameInput.value = prefs.name;
@@ -114,6 +124,7 @@ async function openSettingsModal() {
     }
 }
 
+// Fecha o modal de configurações
 function hideSettingsModal() {
     settingsModal?.classList.add("hidden");
 }
@@ -122,10 +133,12 @@ securityButton?.addEventListener("click", openSettingsModal);
 closeSettingsModal?.addEventListener("click", hideSettingsModal);
 cancelSettingsBtn?.addEventListener("click", hideSettingsModal);
 
+// Fecha o modal ao clicar no fundo escuro fora do cartão
 settingsModal?.addEventListener("click", e => {
     if (e.target === settingsModal) hideSettingsModal();
 });
 
+// Guarda o nome do utilizador e a memória permanente da IA no localStorage
 saveSettingsBtn?.addEventListener("click", () => {
     const prefs = saveUserPrefs({
         name: userNameInput?.value.trim() || "Usuário",

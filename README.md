@@ -40,7 +40,9 @@ NEXUS/
 │   └── sidebar.js
 ├── netlify/
 │   └── functions/
-│       └── chat.js
+│       ├── chat.js
+│       └── firebase.js
+├── node_modules/
 ├── server/
 │   └── server.js
 ├── .env
@@ -48,5 +50,6 @@ NEXUS/
 ├── index.html
 ├── netlify.toml
 ├── package.json
+├── package-lock.json
 ├── README.md
 └── style.css

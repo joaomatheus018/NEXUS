@@ -1,8 +1,10 @@
+// Verifica se o site está a correr localmente (localhost) ou hospedado na nuvem (Netlify)
 function isLocalhostHost() {
     const host = window.location?.hostname || "";
     return host === "localhost" || host === "127.0.0.1" || host === "";
 }
 
+// Consulta o estado do backend (/api/status) e atualiza os indicadores visuais da Topbar e do Dashboard
 async function checkServerHealth() {
     const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
@@ -10,6 +12,7 @@ async function checkServerHealth() {
     const dashboardAiStatus = document.getElementById("dashboardAiStatus");
     const dashboardProvider = document.getElementById("dashboardProvider");
 
+    // Se estiver hospedado no Netlify, não existe rota /api/status (apenas funções serverless), então marca como Online
     if (!isLocalhostHost()) {
         if (statusText) statusText.textContent = "Online (Netlify)";
         if (modelLabel) modelLabel.textContent = "Netlify Fn";
@@ -67,6 +70,7 @@ function initContrastToggle() {
         contrastBtn?.classList.toggle("active", enabled);
     };
 
+    // Restaura a preferência de alto contraste guardada anteriormente
     applyContrast(prefs.highContrast);
 
     contrastBtn?.addEventListener("click", () => {
@@ -89,6 +93,7 @@ document.addEventListener("keydown", e => {
     }
 });
 
+// Inicialização principal da aplicação assim que todo o HTML estiver carregado
 document.addEventListener("DOMContentLoaded", () => {
     const prefs = getUserPrefs();
     const sidebarUserName = document.getElementById("sidebarUserName");

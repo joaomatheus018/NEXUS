@@ -2,11 +2,13 @@
 // CAMADA DE CHAMADA DA IA (LOCAL EXPRESS + NETLIFY FUNCTIONS)
 // =========================================
 
+// Verifica se o site está rodando localmente (localhost) ou hospedado na nuvem (Netlify)
 function isLocalhostEnv() {
     const host = window.location?.hostname || "";
     return host === "localhost" || host === "127.0.0.1" || host === "";
 }
 
+// Obtém as preferências salvas do usuário com proteção caso history.js ainda não tenha carregado
 function getUserPrefsSafe() {
     try {
         if (typeof getUserPrefs === "function") {
@@ -16,10 +18,12 @@ function getUserPrefsSafe() {
     return {};
 }
 
+// Retorna o texto da memória permanente configurada pelo usuário
 function getUserMemorySafe() {
     return getUserPrefsSafe().memory || "";
 }
 
+// Obtém o prompt de sistema específico do módulo ativo (chat, código, resumo, etc.)
 function getSystemPromptSafe(toolId) {
     try {
         if (typeof getToolSystemPrompt === "function") {
@@ -29,9 +33,11 @@ function getSystemPromptSafe(toolId) {
     return "Você é a NEXUS, uma central de inteligência artificial avançada em português.";
 }
 
+// Recupera o histórico de mensagens a partir de variáveis globais ou do próprio DOM como plano B
 function buildFallbackHistoryFromState(currentMessage = "") {
     const candidates = [];
 
+    // Verifica possíveis arrays globais onde mensagens possam estar armazenadas
     const stateArrays = [
         window.chatHistory,
         window.messages,
@@ -59,6 +65,7 @@ function buildFallbackHistoryFromState(currentMessage = "") {
         }
     }
 
+    // Se nenhum array global tiver mensagens, lê as bolhas já renderizadas na tela HTML
     if (candidates.length === 0 && typeof document !== "undefined") {
         const msgEls = document.querySelectorAll("[data-role], .message, .chat-message");
         msgEls.forEach(el => {
@@ -83,6 +90,7 @@ function buildFallbackHistoryFromState(currentMessage = "") {
         });
     }
 
+    // Evita duplicar a mensagem atual caso ela já seja a última do histórico
     const trimmedMsg = String(currentMessage || "").trim();
     if (
         candidates.length > 0 &&
@@ -95,6 +103,7 @@ function buildFallbackHistoryFromState(currentMessage = "") {
     return candidates.slice(-16);
 }
 
+// Normaliza e limpa o histórico de conversa antes de enviá-lo para a API
 function resolveHistoryToSend(history, currentMessage) {
     if (Array.isArray(history) && history.length > 0) {
         const normalized = history
@@ -126,6 +135,7 @@ function resolveHistoryToSend(history, currentMessage) {
     return buildFallbackHistoryFromState(currentMessage);
 }
 
+// Envia uma requisição simples (JSON completo, sem streaming) para o Express local ou Netlify Function
 async function callNexusBackend(message, toolId = "chat", history = [], aiMode = "balanced", image = null) {
     const endpoint = isLocalhostEnv() ? "/api/chat" : "/.netlify/functions/chat";
     const prefs = getUserPrefsSafe();
@@ -156,6 +166,7 @@ async function callNexusBackend(message, toolId = "chat", history = [], aiMode =
     return data?.reply || data?.text || "";
 }
 
+// Envia a pergunta e recebe a resposta em tempo real (SSE no localhost ou JSON na função do Netlify)
 async function streamNexusBackend({
     message = "",
     image = null,
@@ -180,6 +191,7 @@ async function streamNexusBackend({
         userName: prefs.name || "Visitante"
     };
 
+    // No Netlify, chama a função serverless /.netlify/functions/chat e entrega o resultado de uma vez
     if (!isLocalhostEnv()) {
         const response = await fetch("/.netlify/functions/chat", {
             method: "POST",
@@ -206,6 +218,7 @@ async function streamNexusBackend({
         return { text: fullText, meta };
     }
 
+    // No servidor local Express, conecta à rota de streaming /api/chat/stream
     const response = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -224,6 +237,7 @@ async function streamNexusBackend({
         return { text: fallbackText, meta: null };
     }
 
+    // Lê os eventos SSE (meta, delta e error) conforme chegam do servidor
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
@@ -270,6 +284,7 @@ async function streamNexusBackend({
     return { text: accumulated, meta };
 }
 
+// Interface principal chamada por chat.js para gerar respostas com tratamento de cancelamento (AbortError)
 async function streamAIMessage({
     message = "",
     image = null,
@@ -309,6 +324,7 @@ async function streamAIMessage({
     }
 }
 
+// Alternativa sem streaming para chamadas diretas de turno único
 async function processAIMessage(message, toolId = "chat", history = [], aiMode = "balanced", image = null) {
     if (!message.trim() && !image) {
         return { text: "Digite uma mensagem ou envie uma foto para continuar.", isError: false };

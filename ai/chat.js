@@ -2,6 +2,7 @@
 // CONTROLE PRINCIPAL DO CHAT, STREAMING, KATEX E UI
 // =========================================
 
+// Referências dos elementos principais da interface do chat
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const stopGenButton = document.getElementById("stopGenButton");
@@ -14,6 +15,7 @@ const attachmentPreview = document.getElementById("attachmentPreview");
 const attachmentFileName = document.getElementById("attachmentFileName");
 const removeAttachmentBtn = document.getElementById("removeAttachmentBtn");
 
+// Variáveis de estado da sessão atual do chat
 let currentTool = "chat";
 let currentAIMode = "balanced";
 let currentConversationId = null;
@@ -22,6 +24,7 @@ let currentSpeakingBtn = null;
 let activeAbortController = null;
 let pendingAttachment = null;
 
+// Exibe uma notificação flutuante temporária (Toast) no canto da tela
 function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -40,6 +43,7 @@ function showToast(message, type = "info") {
 }
 window.showToast = showToast;
 
+// Textos, ícones e sugestões rápidas de cada módulo na tela inicial do chat
 const TOOL_UI_CONFIG = {
     chat: {
         subtitle: "Conversa geral + Dados em tempo real + Visão IA",
@@ -117,6 +121,7 @@ const TOOL_UI_CONFIG = {
 // ANEXOS DE ARQUIVOS DE TEXTO/CÓDIGO
 // =========================================
 
+// Guarda o arquivo anexado e mostra a barra de identificação acima do campo de texto
 function setPendingAttachment(fileObj) {
     pendingAttachment = fileObj;
     if (attachmentPreview && attachmentFileName) {
@@ -126,6 +131,7 @@ function setPendingAttachment(fileObj) {
     messageInput?.focus();
 }
 
+// Remove o arquivo pendente da memória e oculta a barra de anexo
 function clearPendingAttachment() {
     pendingAttachment = null;
     attachmentPreview?.classList.add("hidden");
@@ -137,6 +143,7 @@ removeAttachmentBtn?.addEventListener("click", clearPendingAttachment);
 // AUTO-EXPANSÃO DO CAMPO DE TEXTO
 // =========================================
 
+// Ajusta dinamicamente a altura do textarea conforme o usuário digita (até 180px)
 function autoResizeTextarea() {
     if (!messageInput) return;
     messageInput.style.height = "auto";
@@ -149,6 +156,7 @@ messageInput?.addEventListener("input", autoResizeTextarea);
 // FORMATADOR MARKDOWN + HIGHLIGHT.JS + KATEX
 // =========================================
 
+// Converte caracteres especiais em entidades HTML seguras para evitar injeção de código (XSS)
 function escapeHtml(str) {
     return String(str)
         .replace(/&/g, "&amp;")
@@ -158,6 +166,7 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
+// Protege fórmulas matemáticas ($...$, $$...$$, \(...\), \[...\]) antes de escapar o HTML
 function extractMathTokens(text) {
     const tokens = [];
     const regex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\$)\$(?!\$))/g;
@@ -171,6 +180,7 @@ function extractMathTokens(text) {
     return { protectedText, tokens };
 }
 
+// Renderiza cada fórmula protegida usando KaTeX e reinsere no HTML final
 function restoreMathTokens(html, tokens) {
     let output = html;
     for (const { key, raw } of tokens) {
@@ -211,6 +221,7 @@ function restoreMathTokens(html, tokens) {
     return output;
 }
 
+// Formata elementos inline (código `...`, negrito **...**, itálico *...* e matemática)
 function formatInlineMarkdown(rawLine) {
     const { protectedText, tokens } = extractMathTokens(rawLine);
 
@@ -222,6 +233,7 @@ function formatInlineMarkdown(rawLine) {
     return restoreMathTokens(html, tokens);
 }
 
+// Varre o container da resposta para converter qualquer fórmula LaTeX restante com KaTeX
 function renderMathWithKaTeX(container) {
     if (!container) return;
 
@@ -244,6 +256,7 @@ function renderMathWithKaTeX(container) {
     }
 }
 
+// Converte a resposta Markdown da IA em elementos HTML estruturados (blocos de código com botão copiar + texto)
 function renderFormattedContent(container, content, isError = false, isStreaming = false) {
     container.innerHTML = "";
 
@@ -276,6 +289,7 @@ function renderFormattedContent(container, content, isError = false, isStreaming
         const langSpan = document.createElement("span");
         langSpan.textContent = lang;
 
+        // Botão de cópia em 1 clique dentro de cada bloco de código
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "copy-code-btn";
@@ -304,6 +318,7 @@ function renderFormattedContent(container, content, isError = false, isStreaming
         code.textContent = codeText;
         pre.appendChild(code);
 
+        // Aplica cores de sintaxe via Highlight.js quando a resposta termina de carregar
         if (window.hljs && !isStreaming) {
             try {
                 window.hljs.highlightElement(code);
@@ -332,11 +347,13 @@ function renderFormattedContent(container, content, isError = false, isStreaming
 
     renderMathWithKaTeX(container);
 
+    // Mostra cursor pulsante enquanto a resposta ainda está sendo digitada
     if (isStreaming && container.lastElementChild) {
         container.lastElementChild.classList.add("streaming-cursor");
     }
 }
 
+// Interpreta tabelas Markdown, títulos, citações, listas ordenadas/com marcadores e parágrafos
 function appendTextBlocks(container, rawText) {
     const lines = rawText.split("\n");
     let currentList = null;
@@ -360,6 +377,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Detecta tabelas Markdown (linhas separadas por "|")
         if (
             trimmed.includes("|") &&
             i + 1 < lines.length &&
@@ -408,6 +426,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Linha divisória (--- ou ***)
         if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
             flushList();
             const hr = document.createElement("hr");
@@ -417,6 +436,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Cabeçalhos Markdown (# até ######)
         if (/^#{1,6}\s+/.test(trimmed)) {
             flushList();
             const headingText = trimmed.replace(/^#{1,6}\s+/, "");
@@ -428,6 +448,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Citações (>)
         if (/^>\s+/.test(trimmed)) {
             flushList();
             const quote = document.createElement("blockquote");
@@ -438,6 +459,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Listas não ordenadas (*, -, •)
         if (/^(\*|-|•)\s+/.test(trimmed)) {
             if (currentListType !== "ul") {
                 flushList();
@@ -452,6 +474,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Listas numeradas (1., 2., ...)
         if (/^\d+\.\s+/.test(trimmed)) {
             if (currentListType !== "ol") {
                 flushList();
@@ -466,6 +489,7 @@ function appendTextBlocks(container, rawText) {
             continue;
         }
 
+        // Parágrafo comum
         flushList();
         const p = document.createElement("p");
         p.innerHTML = formatInlineMarkdown(trimmed);
@@ -480,6 +504,7 @@ function appendTextBlocks(container, rawText) {
 // CONTROLE DE TELA, MODOS E FERRAMENTAS
 // =========================================
 
+// Restaura a tela de boas-vindas do módulo atual com chips de prompts sugeridos
 function resetChatView() {
     currentConversationId = null;
     clearPendingAttachment();
@@ -505,6 +530,7 @@ function resetChatView() {
             </div>
         `;
 
+        // Clicar em qualquer sugestão preenche o campo e dispara o envio imediatamente
         chatMessages.querySelectorAll(".quick-prompt-chip").forEach(chip => {
             chip.addEventListener("click", () => {
                 if (messageInput) {
@@ -520,6 +546,7 @@ function resetChatView() {
     syncFavoriteButton();
 }
 
+// Cria um novo registro de conversa no histórico para a ferramenta ativa
 function startChatConversation() {
     const conversation = createConversation(currentTool);
     currentConversationId = conversation.id;
@@ -528,6 +555,7 @@ function startChatConversation() {
     return conversation;
 }
 
+// Troca o módulo ativo (Chat, Código, Resumo, etc.) e carrega a última conversa daquele módulo se existir
 function setCurrentTool(toolId, options = {}) {
     const { switchConversation = true } = options;
     currentTool = NEXUS_TOOLS[toolId] ? toolId : "chat";
@@ -560,12 +588,14 @@ function setCurrentTool(toolId, options = {}) {
     }
 }
 
+// Atualiza o destaque visual do botão de favoritar conversa
 function syncFavoriteButton() {
     if (!favoriteChatButton) return;
     const conv = currentConversationId ? getConversationById(currentConversationId) : null;
     favoriteChatButton.classList.toggle("active", Boolean(conv?.favorite));
 }
 
+// Alterna entre os modos Equilibrado, Preciso, Criativo e Turbo
 aiModeSelector?.querySelectorAll(".mode-pill").forEach(btn => {
     btn.addEventListener("click", () => {
         aiModeSelector.querySelectorAll(".mode-pill").forEach(b => b.classList.remove("active"));
@@ -575,6 +605,7 @@ aiModeSelector?.querySelectorAll(".mode-pill").forEach(btn => {
     });
 });
 
+// Lê, pausa ou retoma a leitura em voz alta de uma resposta específica da IA
 function toggleSpeechForText(text, btn) {
     if (!("speechSynthesis" in window)) return;
 
@@ -613,6 +644,7 @@ function toggleSpeechForText(text, btn) {
     window.speechSynthesis.speak(utterance);
 }
 
+// Alterna os botões entre Enviar e Parar Geração enquanto a IA está respondendo
 function setGeneratingState(generating) {
     isProcessing = generating;
     if (sendButton) {
@@ -624,6 +656,7 @@ function setGeneratingState(generating) {
     }
 }
 
+// Cancela a requisição em andamento quando o usuário clica no botão quadrado de parar
 function stopGeneration() {
     if (activeAbortController) {
         activeAbortController.abort();
@@ -634,6 +667,7 @@ function stopGeneration() {
 
 stopGenButton?.addEventListener("click", stopGeneration);
 
+// Constrói o elemento HTML de uma bolha de mensagem (usuário ou NEXUS)
 function createMessageElement(role, content, isError = false, meta = null) {
     const message = document.createElement("div");
     message.className = `message ${role}${isError ? " error-message" : ""}`;
@@ -682,6 +716,7 @@ function createMessageElement(role, content, isError = false, meta = null) {
     } else if (content) {
         renderFormattedContent(bodyContainer, content, isError);
     } else {
+        // Animação de 3 pontinhos pulsando enquanto aguarda o primeiro token da IA
         bodyContainer.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
     }
 
@@ -700,6 +735,7 @@ function createMessageElement(role, content, isError = false, meta = null) {
     return { element: message, bodyContainer, metaContainer, actions };
 }
 
+// Exibe os selos de fonte em tempo real (ex: Google Search, Visão IA) e o nome do modelo usado
 function applyMessageMeta(metaContainer, meta) {
     if (!metaContainer || !meta) return;
     metaContainer.innerHTML = "";
@@ -720,6 +756,7 @@ function applyMessageMeta(metaContainer, meta) {
     }
 }
 
+// Adiciona os botões de ação (Copiar, Ouvir em voz alta e Regenerar resposta) na mensagem da IA
 function populateAssistantActions(actionsEl, content) {
     actionsEl.innerHTML = "";
 
@@ -763,6 +800,7 @@ function populateAssistantActions(actionsEl, content) {
     actionsEl.appendChild(regenBtn);
 }
 
+// Insere a mensagem na área de chat e remove a tela de boas-vindas se ela ainda estiver visível
 function displayMessage(role, content, isError = false, meta = null) {
     const welcome = chatMessages?.querySelector(".welcome-message");
     if (welcome) welcome.remove();
@@ -775,6 +813,7 @@ function displayMessage(role, content, isError = false, meta = null) {
     return created;
 }
 
+// Rola automaticamente para o final do chat se o usuário já estiver perto da base
 function scrollToBottomIfNear(force = false) {
     if (!chatMessages) return;
     const distanceFromBottom =
@@ -784,6 +823,7 @@ function scrollToBottomIfNear(force = false) {
     }
 }
 
+// Mostra o botão flutuante de "Ir para o final" quando o usuário rola para cima
 chatMessages?.addEventListener("scroll", () => {
     if (!scrollBottomBtn || !chatMessages) return;
     const distanceFromBottom =
@@ -793,6 +833,7 @@ chatMessages?.addEventListener("scroll", () => {
 
 scrollBottomBtn?.addEventListener("click", () => scrollToBottomIfNear(true));
 
+// Gerencia um turno completo de streaming da IA usando requestAnimationFrame para renderização suave
 async function executeStreamingTurn(promptText, historySlice, imagePayload = null) {
     setGeneratingState(true);
     activeAbortController = new AbortController();
@@ -898,6 +939,7 @@ async function executeStreamingTurn(promptText, historySlice, imagePayload = nul
     }
 }
 
+// Prepara o texto, anexos ou imagens do usuário e inicia o envio para a IA
 async function sendMessage() {
     if (isProcessing) return;
 
@@ -947,6 +989,7 @@ async function sendMessage() {
     await executeStreamingTurn(finalUserMessage, historySlice, imageToSend);
 }
 
+// Apaga a última resposta da IA e reenvia a última pergunta do usuário para gerar uma nova resposta
 async function regenerateLastResponse() {
     if (isProcessing || !currentConversationId) return;
 
@@ -971,6 +1014,7 @@ async function regenerateLastResponse() {
     await executeStreamingTurn(lastUserMessage, historyBefore, null);
 }
 
+// Marca ou desmarca a conversa atual como favorita
 favoriteChatButton?.addEventListener("click", () => {
     if (!currentConversationId) return;
     const updated = toggleFavoriteConversation(currentConversationId);
@@ -979,6 +1023,7 @@ favoriteChatButton?.addEventListener("click", () => {
     showToast(updated?.favorite ? "Conversa favoritada!" : "Removida dos favoritos.");
 });
 
+// Exporta e baixa toda a conversa atual como um arquivo Markdown (.md)
 downloadChatButton?.addEventListener("click", () => {
     const conv = currentConversationId ? getConversationById(currentConversationId) : null;
     if (!conv || !conv.messages.length) {
@@ -1002,6 +1047,7 @@ downloadChatButton?.addEventListener("click", () => {
     showToast("Conversa exportada em Markdown!", "success");
 });
 
+// Envia a mensagem ao clicar no botão ou pressionar Enter (Shift+Enter pula linha)
 sendButton?.addEventListener("click", sendMessage);
 
 messageInput?.addEventListener("keydown", event => {
@@ -1011,6 +1057,7 @@ messageInput?.addEventListener("keydown", event => {
     }
 });
 
+// Carrega uma conversa salva do histórico lateral na tela do chat
 function loadConversation(id) {
     const conversation = getConversationById(id);
     if (!conversation) return;
